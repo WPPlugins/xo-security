@@ -7,7 +7,7 @@ class XO_Security {
 	function __construct() {
 		global $wpdb;
 
-		$this->loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$this->loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		$this->options = get_option( 'xo_security_options' );
 		add_action( 'plugins_loaded', array( $this, 'setup' ), 99999 );
 	}
@@ -18,7 +18,7 @@ class XO_Security {
 	public static function activation() {
 		global $wpdb;
 
-		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		if ( $wpdb->get_var( "SHOW TABLES LIKE '{$loginlog_table}'" ) != $loginlog_table ) {
 			$wpdb->query(
 						"CREATE TABLE `{$loginlog_table}` (" .
@@ -42,7 +42,7 @@ class XO_Security {
 	public static function uninstall() {
 		global $wpdb;
 
-		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		$wpdb->query( "DROP TABLE {$loginlog_table};" );
 		delete_option( 'xo_security_options' );
 	}
@@ -175,19 +175,6 @@ class XO_Security {
 	}
 
 	public function login_init() {
-		if ( defined( 'XO_SECURITY_LANGUAGE_WHITE_LIST' ) && XO_SECURITY_LANGUAGE_WHITE_LIST !== '' ) {
-			$lang = strtolower( substr( $this->get_language(), 0, 2 ) );
-			$whitelangs = explode( ',', strtolower( XO_SECURITY_LANGUAGE_WHITE_LIST ) );
-			if( ! in_array( $lang, $whitelangs ) ) {
-				$blocked_tarpit = isset( $this->options['blocked_tarpit'] ) ? (int) $this->options['blocked_tarpit'] : 0;
-				if ( $blocked_tarpit > 0 ) {
-					sleep( $blocked_tarpit );
-				}
-				wp_redirect( home_url( '/404' ) );
-				exit;
-			}
-		}
-
 		if ( !$this->is_login_ok() ) {
 			wp_redirect( home_url( '/404' ) );
 			exit;
@@ -275,18 +262,9 @@ class XO_Security {
 		return $headers;
 	}
 
-	// クライアントの IP アドレスを取得します。
+	// IP アドレスを取得します。
 	private function get_ipaddress() {
-		$ip = null;
-		if ( !empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-			$ip = $_SERVER['HTTP_CLIENT_IP'];
-		} else if ( !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			$ips = explode( ',', $_SERVER['HTTP_X_FORWARDED_FOR'] );
-			$ip = trim( $ips[0] );
-		} else if ( !empty( $_SERVER['REMOTE_ADDR'] ) ) {
-			$ip = $_SERVER['REMOTE_ADDR'];
-		}
-		return $ip;
+		return isset( $_SERVER['REMOTE_ADDR'] ) ? esc_html( $_SERVER['REMOTE_ADDR'] ) : null;
 	}
 
 	// USER AGENT を取得します。

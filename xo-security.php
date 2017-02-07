@@ -1,19 +1,19 @@
 <?php
 /*
 Plugin Name: XO Security
-Plugin URI: https://xakuro.com/wordpress/xo-security/
-Description: XO Security is a plugin to enhance login related security.
+Plugin URI: http://xakuro.com/wordpress/
+Description: XO Security plugin enhanced login security.
 Author: Xakuro System
-Author URI: https://xakuro.com/
+Author URI: http://xakuro.com/
 License: GPLv2
-Version: 1.6.2
+Version: 1.5.3
 Text Domain: xo-security
 Domain Path: /languages/
 */
 
 define( 'XO_SECURITY_LOGINLOG_TABLE_NAME', 'xo_security_loginlog' );
 define( 'XO_SECURITY_DIR', plugin_dir_path( __FILE__ ) );
-define( 'XO_SECURITY_VERSION', '1.6.2' );
+define( 'XO_SECURITY_VERSION', '1.5.3' );
 
 load_plugin_textdomain( 'xo-security', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 

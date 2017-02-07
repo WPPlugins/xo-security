@@ -117,9 +117,4 @@ Option page
         display: block;
         width: auto;
     }
-    .xo-security-form-table .check-off,
-    .xo-security-form-table .check-on {
-        width: 26px;
-        height: 26px;
-    }
 }

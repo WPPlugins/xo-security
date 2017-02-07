@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: XO Security\n"
-"POT-Creation-Date: 2017-06-03 14:19+0900\n"
-"PO-Revision-Date: 2017-06-03 14:19+0900\n"
+"POT-Creation-Date: 2017-02-04 21:47+0900\n"
+"PO-Revision-Date: 2017-02-04 21:48+0900\n"
 "Last-Translator: ishitaka\n"
 "Language-Team: \n"
 "Language: en\n"
@@ -77,417 +77,409 @@ msgstr ""
 msgid "Filter"
 msgstr ""
 
-#: admin.php:214 admin.php:300
+#: admin.php:202 admin.php:288
 msgid "Login log"
 msgstr ""
 
-#: admin.php:225
+#: admin.php:213
 msgid "Number of items per page:"
 msgstr ""
 
-#: admin.php:231 admin.php:245
+#: admin.php:219 admin.php:233
 msgid "Overview"
 msgstr ""
 
-#: admin.php:233
+#: admin.php:221
 msgid "View the log of login."
 msgstr ""
 
-#: admin.php:234
+#: admin.php:222
 msgid ""
 "If the user name is the same as an existing user, the password is not "
 "displayed (not recorded in the log itself)."
 msgstr ""
 
-#: admin.php:247
+#: admin.php:235
 msgid "XO Security setup."
 msgstr ""
 
-#: admin.php:248
+#: admin.php:236
 msgid ""
 "Limit of records and login attempts of login log, change the login page, "
 "disable such as XML-RPC, it makes the security-related settings."
 msgstr ""
 
-#: admin.php:252 admin.php:409
+#: admin.php:240 admin.php:397
 msgid "Login"
 msgstr ""
 
-#: admin.php:254
+#: admin.php:242
 msgid "Make the settings for the login."
 msgstr ""
 
-#: admin.php:255
+#: admin.php:243
 msgid ""
 "Number of trials restriction limits the number of times that you can try "
 "from the same IP address during a specified time. From was over a specified "
 "number of IP address you will not be able to log in."
 msgstr ""
 
-#: admin.php:256
+#: admin.php:244
 msgid "Login page, Change the name of the login page."
 msgstr ""
 
-#: admin.php:257
+#: admin.php:245
 msgid "Login alert, Send an e-mail when login."
 msgstr ""
 
-#: admin.php:258
+#: admin.php:246
 msgid ""
 "Automatic deletion of login log automatically deletes the old log in the log "
 "of the previous period specified."
 msgstr ""
 
-#: admin.php:262 admin.php:410
+#: admin.php:250 admin.php:398
 msgid "XML-RPC"
 msgstr ""
 
-#: admin.php:264
+#: admin.php:252
 msgid ""
 "Disable XML-RPC, XML-RPC functionality disabled. This setting does not "
 "disable XML-RPC pingback."
 msgstr ""
 
-#: admin.php:265
+#: admin.php:253
 msgid "Disabling pingback XML-RPC, XML-RPC pingback functionality disabled."
 msgstr ""
 
-#: admin.php:269 admin.php:411
+#: admin.php:257 admin.php:399
 msgid "REST API"
 msgstr ""
 
-#: admin.php:271
+#: admin.php:259
 msgid "Disable REST API, REST API functionality disabled."
 msgstr ""
 
-#: admin.php:272
+#: admin.php:260
 msgid "REST API URL prefix, Change the prefix for the REST API URL."
 msgstr ""
 
-#: admin.php:276 admin.php:412
+#: admin.php:264 admin.php:400
 msgid "Secret"
 msgstr ""
 
-#: admin.php:278
+#: admin.php:266
 msgid ""
 "Disabling author archives the author archive page does not appear. Avoid it "
 "this URL of the author archive page gets in a login name."
 msgstr ""
 
-#: admin.php:279
+#: admin.php:267
 msgid ""
 "Disable comment author name class removes the comment author name class "
 "added to the comments list \"comment-author-xxx\" (where xxx is the login "
 "name). Protects against it to obtain the login name."
 msgstr ""
 
-#: admin.php:406
+#: admin.php:394
 msgid "XO Security Settings"
 msgstr ""
 
-#: admin.php:408
+#: admin.php:396
 msgid "Status"
 msgstr ""
 
-#: admin.php:457
+#: admin.php:445
 msgid "Setting status"
 msgstr ""
 
-#: admin.php:462
+#: admin.php:450
 msgid "Feature"
 msgstr ""
 
-#: admin.php:463
+#: admin.php:451
 msgid "Description"
 msgstr ""
 
-#: admin.php:469
+#: admin.php:457
 msgid "Record login"
 msgstr ""
 
-#: admin.php:470
+#: admin.php:458
 msgid "Record the login log."
 msgstr ""
 
-#: admin.php:474
+#: admin.php:462
 msgid "Infinite login attempts"
 msgstr ""
 
-#: admin.php:475
+#: admin.php:463
 msgid "Block connections that repeat login failures."
 msgstr ""
 
-#: admin.php:479 admin.php:539
+#: admin.php:467 admin.php:520
 msgid "Modify login page"
 msgstr ""
 
-#: admin.php:480
+#: admin.php:468
 msgid "Change the name of the login page."
 msgstr ""
 
-#: admin.php:484 admin.php:540
+#: admin.php:472 admin.php:521
 msgid "Login Alert"
 msgstr ""
 
-#: admin.php:485
+#: admin.php:473
 msgid "Send a mail when you log in."
 msgstr ""
 
-#: admin.php:490
-msgid "Login language Restrictions"
-msgstr ""
-
-#: admin.php:491
-msgid "Limit the languages that can be logged in."
-msgstr ""
-
-#: admin.php:496 admin.php:545
+#: admin.php:477 admin.php:526
 msgid "Disable XML-RPC"
 msgstr ""
 
-#: admin.php:497
+#: admin.php:478
 msgid "Disable the XML-RPC."
 msgstr ""
 
-#: admin.php:501 admin.php:546
+#: admin.php:482 admin.php:527
 msgid "Disable XML-RPC Pinback"
 msgstr ""
 
-#: admin.php:502
+#: admin.php:483
 msgid "Disable XML-RPC pingback features."
 msgstr ""
 
-#: admin.php:506 admin.php:550
+#: admin.php:487 admin.php:531
 msgid "Disable REST API"
 msgstr ""
 
-#: admin.php:507
+#: admin.php:488
 msgid "Disable the REST API."
 msgstr ""
 
-#: admin.php:511 admin.php:551
+#: admin.php:492 admin.php:532
 msgid "Change REST API URL prefix"
 msgstr ""
 
-#: admin.php:512
+#: admin.php:493
 msgid "Change the prefix for the REST API URL."
 msgstr ""
 
-#: admin.php:516 admin.php:555
+#: admin.php:497 admin.php:536
 msgid "Disable author archives"
 msgstr ""
 
-#: admin.php:517
+#: admin.php:498
 msgid ""
 "Author archive page does not appear. Avoid it this URL of the author archive "
 "page gets in a login name."
 msgstr ""
 
-#: admin.php:521 admin.php:556
+#: admin.php:502 admin.php:537
 msgid "Disable comment author name class"
 msgstr ""
 
-#: admin.php:522
+#: admin.php:503
 msgid ""
 "Remove the comment author name class added to the comments list. Protects "
 "against it to obtain the login name."
 msgstr ""
 
-#: admin.php:536
+#: admin.php:517
 msgid "Infinite attempts"
 msgstr ""
 
-#: admin.php:537
+#: admin.php:518
 msgid "Block time delay"
 msgstr ""
 
-#: admin.php:538
+#: admin.php:519
 msgid "Failure time delay"
 msgstr ""
 
-#: admin.php:541
+#: admin.php:522
 msgid "Automatic removal of log"
 msgstr ""
 
-#: admin.php:562
+#: admin.php:543
 msgid "No limit"
 msgstr ""
 
-#: admin.php:563
+#: admin.php:544
 msgid "During the one-hour"
 msgstr ""
 
-#: admin.php:564
+#: admin.php:545
 msgid "During the 12-hour"
 msgstr ""
 
-#: admin.php:565
+#: admin.php:546
 msgid "During the 24-hour"
 msgstr ""
 
-#: admin.php:566
+#: admin.php:547
 msgid "During the 48-hour"
 msgstr ""
 
-#: admin.php:570
+#: admin.php:551
 msgid "times permission"
 msgstr ""
 
-#: admin.php:575
+#: admin.php:556
 msgid "sec (0-120)"
 msgstr ""
 
-#: admin.php:580
+#: admin.php:561
 msgid "sec (0-10)"
 msgstr ""
 
-#: admin.php:586 admin.php:606 admin.php:615 admin.php:620 admin.php:625
-#: admin.php:630 admin.php:638 admin.php:643
+#: admin.php:567 admin.php:587 admin.php:596 admin.php:601 admin.php:606
+#: admin.php:611 admin.php:619 admin.php:624
 msgid "ON"
 msgstr ""
 
-#: admin.php:587
+#: admin.php:568
 msgid "Login at %SITENAME% site"
 msgstr ""
 
-#: admin.php:588
+#: admin.php:569
 msgid "Subject:"
 msgstr ""
 
-#: admin.php:589
+#: admin.php:570
 msgid "%USERNAME% logged in at %DATE% %TIME%"
 msgstr ""
 
-#: admin.php:590
+#: admin.php:571
 msgid "Body:"
 msgstr ""
 
-#: admin.php:591
+#: admin.php:572
 msgid ""
 "In the Subject and Body, the following variables can be used: %SITENAME%, "
 "%USERNAME%, %DATE%, %TIME%, %IPADDRESS%, %USERAGENT%"
 msgstr ""
 
-#: admin.php:592
+#: admin.php:573
 msgid "Administrators only"
 msgstr ""
 
-#: admin.php:598
+#: admin.php:579
 msgid "Not automatic deletion"
 msgstr ""
 
-#: admin.php:599
+#: admin.php:580
 msgid "Older than 30 days"
 msgstr ""
 
-#: admin.php:600
+#: admin.php:581
 msgid "Older than 356 days"
 msgstr ""
 
-#: admin.php:608
+#: admin.php:589
 msgid "Login file:"
 msgstr ""
 
-#: admin.php:610
+#: admin.php:591
 msgid ""
 "Characters can be used in the login file is only lowercase letters, numbers, "
 "hyphens and underscores."
 msgstr ""
 
-#: admin.php:632
+#: admin.php:613
 msgid "Prefix:"
 msgstr ""
 
-#: admin.php:633
+#: admin.php:614
 msgid ""
 "Characters can be used in the prefix is only lowercase letters, numbers, "
 "hyphens and underscores."
 msgstr ""
 
-#: admin.php:658
+#: admin.php:639
 msgid "Attempts to limit the number of times enter numbers from 1 to 100."
 msgstr ""
 
-#: admin.php:664
+#: admin.php:645
 msgid "In the numbers from 0 to 120 block when the response delay."
 msgstr ""
 
-#: admin.php:669
+#: admin.php:650
 msgid "Failure response delay enter in the numbers from 0 to 10."
 msgstr ""
 
-#: admin.php:677
+#: admin.php:658
 msgid "Login file cannot be created."
 msgstr ""
 
-#: admin.php:680
+#: admin.php:661
 msgid "Unable to write."
 msgstr ""
 
-#: admin.php:695
+#: admin.php:676
 msgid ""
 "The file specified in the login file already exists. Please enter a "
 "different name."
 msgstr ""
 
-#: admin.php:700
+#: admin.php:681
 msgid "Failed to create a login file."
 msgstr ""
 
-#: admin.php:706
+#: admin.php:687
 msgid "It is not possible to omit the login file."
 msgstr ""
 
-#: admin.php:797
+#: admin.php:778
 msgid "Login information"
 msgstr ""
 
-#: admin.php:816
+#: admin.php:797
 msgid "Current login date"
 msgstr ""
 
-#: admin.php:816 admin.php:817
+#: admin.php:797 admin.php:798
 msgid "Unknown"
 msgstr ""
 
-#: admin.php:817
+#: admin.php:798
 msgid "Last login date"
 msgstr ""
 
-#: admin.php:861
+#: admin.php:842
 msgid "Login blocking count"
 msgstr ""
 
-#: admin.php:862
+#: admin.php:843
 #, php-format
 msgid "Failed login count (%d hour)"
 msgid_plural "Failed login count (%d hours)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin.php:863
+#: admin.php:844
 #, php-format
 msgid "Failed login count (%d day)"
 msgid_plural "Failed login count (%d days)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: main.php:109
+#: main.php:110
 msgid "Sorry, cannot request the REST API."
 msgstr ""
 
-#: main.php:161 main.php:172
+#: main.php:162 main.php:173
 msgid "We restrict the login right now."
 msgstr ""
 
-#: main.php:174
+#: main.php:175
 msgid "Username or password is incorrect"
 msgstr ""
 
-#: main.php:237
+#: main.php:225
 msgid "Unable to login."
 msgstr ""
 
 #. Description of the plugin/theme
-msgid "XO Security is a plugin to enhance login related security."
+msgid "XO Security plugin enhanced login security."
 msgstr ""

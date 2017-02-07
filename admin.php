@@ -31,26 +31,26 @@ class XO_Login_Log_List_Table extends WP_List_Table {
 
 		$columns = array(
 			'cb' => '<input type="checkbox" />',
-			'login_time' => __( 'Date', 'xo-security' ),
+			'logintime' => __( 'Date', 'xo-security' ),
 			'success' => __( 'Result', 'xo-security' ),
-			'ip_address' => __( 'IP address', 'xo-security' ),
+			'ipaddress' => __( 'IP address', 'xo-security' ),
 			'lang' => __( 'Language', 'xo-security' ),
-			'user_agent' => __( 'User Agent', 'xo-security' )
+			'useragent' => __( 'User Agent', 'xo-security' )
 		);
 		if ( $current_user->has_cap( 'administrator' ) ) {
-			$columns['user_name'] = __( 'Username', 'xo-security' );
-			$columns['failed_password'] = __( 'Password', 'xo-security' );
+			$columns['loginname'] = __( 'Username', 'xo-security' );
+			$columns['failedpassword'] = __( 'Password', 'xo-security' );
 		}
 		return $columns;
 	}
 
 	function get_sortable_columns() {
 		$sortable_columns = array(
-			'login_time' => array( 'logintime', true ),
+			'logintime' => array( 'logintime', true ),
 			'success' => array( 'success', false ),
-			'ip_address' => array( 'ipaddress', false ),
+			'ipaddress' => array( 'ipaddress', false ),
 			'lang' => array( 'lang', false ),
-			'user_name' => array( 'username', false ),
+			'loginname' => array( 'loginname', false ),
 		);
 		return $sortable_columns;
 	}
@@ -108,7 +108,7 @@ class XO_Login_Log_List_Table extends WP_List_Table {
 	function process_bulk_action() {
 		global $wpdb;
 
-		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		if ( 'delete' === $this->current_action() ) {
 			$ids = isset( $_GET['loginlog'] ) ? $_GET['loginlog'] : false;
 			if ( !is_array( $ids ) ) {
@@ -125,7 +125,7 @@ class XO_Login_Log_List_Table extends WP_List_Table {
 		global $wpdb;
 		global $current_user;
 
-		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		$per_page = $this->get_items_per_page( 'login_log_per_page', 100 );
 		$status = isset( $_GET['status'] ) ? $_GET['status'] : '';
 
@@ -152,24 +152,24 @@ class XO_Login_Log_List_Table extends WP_List_Table {
 		$total_items = intval( $wpdb->get_var( "SELECT count(*) FROM `{$loginlog_table}`{$where}" ) );
 
 		// 1ページ分のデータを取得する
-		$orderby = (!empty( $_REQUEST['orderby'] )) ? $_REQUEST['orderby'] : 'logintime';
+		$orderby = (!empty( $_REQUEST['orderby'] )) ? $_REQUEST['orderby'] : 'login_time';
 		$order = (!empty( $_REQUEST['order'] )) ? $_REQUEST['order'] : 'desc';
 		$current_page = $this->get_pagenum();
 		$start = ($current_page - 1) * $per_page;
 		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT `id`,`success`,`login_time` AS `logintime`,`ip_address` AS `ipaddress`,`lang`,`user_agent` AS `useragent`,`user_name` AS `username`,`failed_password` AS `failedpassword`" .
+			"SELECT `id`,`success`,`login_time`,`ip_address`,`lang`,`user_agent`,`user_name`,`failed_password`" .
 			"FROM {$loginlog_table}{$where} ORDER BY `{$orderby}` {$order} LIMIT %d, %d;", $start, $per_page
 		), 'ARRAY_A' );
 		foreach($rows as $row) {
 			$item = array(
 				'id' => $row['id'],
 				'success' => $row['success'],
-				'login_time' => $row['logintime'],
-				'ip_address' => $row['ipaddress'],
+				'logintime' => $row['login_time'],
+				'ipaddress' => $row['ip_address'],
 				'lang' => $row['lang'],
-				'user_agent' => $row['useragent'],
-				'user_name' => $row['username'],
-				'failed_password' => esc_html( $row['failedpassword'] )
+				'useragent' => $row['user_agent'],
+				'loginname' => $row['user_name'],
+				'failedpassword' => esc_html( $row['failed_password'] )
 			);
 			$this->items[] = $item;
 		}
@@ -187,7 +187,7 @@ class XO_Security_Admin {
 	function __construct() {
 		global $wpdb;
 
-		$this->loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$this->loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		$this->options = get_option( 'xo_security_options' );
 
 		add_action( 'plugins_loaded', array( $this, 'setup' ), 99999 );
@@ -484,13 +484,6 @@ class XO_Security_Admin {
 					<td class="status-title"><?php _e( 'Login Alert', 'xo-security' ); ?></td>
 					<td class="status-description"><?php _e( 'Send a mail when you log in.', 'xo-security' ); ?></td>
 				</tr>
-			<?php if ( defined( 'XO_SECURITY_LANGUAGE_WHITE_LIST' ) && XO_SECURITY_LANGUAGE_WHITE_LIST !== '' ): ?>
-				<tr>
-					<th scope="row" class="status-check"><span class="check-on"></span></th>
-					<td class="status-title"><?php _e( 'Login language Restrictions', 'xo-security' ); ?></td>
-					<td class="status-description"><?php _e( 'Limit the languages that can be logged in.', 'xo-security' ); ?></td>
-				</tr>
-			<?php endif; ?>
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo ( $xmlrpc ? 'check-on' : 'check-off' ); ?>"></span></th>
 					<td class="status-title"><?php _e( 'Disable XML-RPC', 'xo-security' ); ?></td>
@@ -722,10 +715,10 @@ class XO_Security_Admin {
 		$output['failed_tarpit'] = $input['failed_tarpit'];
 		$output['login_page'] = $input['login_page'];
 		$output['login_page_name'] = $input['login_page_name'];
-		$output['login_alert'] = isset( $input['login_alert'] ) ? $input['login_alert'] : false;
+		$output['login_alert'] = $input['login_alert'];
 		$output['login_alert_subject'] = $input['login_alert_subject'];
 		$output['login_alert_body'] = $input['login_alert_body'];
-		$output['login_alert_admin_only'] = isset( $input['login_alert_admin_only'] ) ? $input['login_alert_admin_only'] : false;
+		$output['login_alert_admin_only'] = $input['login_alert_admin_only'];
 		$output['auto_truncate'] = $input['auto_truncate'];
 
 		return $output;
@@ -739,8 +732,8 @@ class XO_Security_Admin {
 
 		$output = get_option( 'xo_security_options' );
 
-		$output['xmlrpc'] = isset( $input['xmlrpc'] ) ? $input['xmlrpc'] : false;
-		$output['pingback'] = isset( $input['pingback'] ) ? $input['pingback'] : false;
+		$output['xmlrpc'] = $input['xmlrpc'];
+		$output['pingback'] = $input['pingback'];
 
 		return $output;
 	}
@@ -762,7 +755,7 @@ class XO_Security_Admin {
 			set_transient( 'xo_security_flush_rewrite_rules', true, MINUTE_IN_SECONDS );
 		}
 
-		$output['rest'] = isset( $input['rest'] ) ? $input['rest'] : false;
+		$output['rest'] = $input['rest'];
 		$output['rest_rename'] = $input['rest_rename'];
 		$output['rest_name'] = $input['rest_name'];
 		
@@ -788,7 +781,7 @@ class XO_Security_Admin {
 		}
 		
 		$output['author_archive'] = $input['author_archive'];
-		$output['comment_author_class'] = isset( $input['comment_author_class'] ) ? $input['comment_author_class'] : false;
+		$output['comment_author_class'] = $input['comment_author_class'];
 
 		return $output;
 	}
