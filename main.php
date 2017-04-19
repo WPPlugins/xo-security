@@ -175,6 +175,15 @@ class XO_Security {
 	}
 
 	public function login_init() {
+		if ( defined( 'XO_SECURITY_LANGUAGE_WHITE_LIST' ) && XO_SECURITY_LANGUAGE_WHITE_LIST !== '' ) {
+			$lang = strtolower( substr( $this->get_language(), 0, 2 ) );
+			$whitelangs = explode( ',', strtolower( XO_SECURITY_LANGUAGE_WHITE_LIST ) );
+			if( ! in_array( $lang, $whitelangs ) ) {
+				wp_redirect( home_url( '/404' ) );
+				exit;
+			}
+		}
+
 		if ( !$this->is_login_ok() ) {
 			wp_redirect( home_url( '/404' ) );
 			exit;
@@ -262,9 +271,18 @@ class XO_Security {
 		return $headers;
 	}
 
-	// IP アドレスを取得します。
+	// クライアントの IP アドレスを取得します。
 	private function get_ipaddress() {
-		return isset( $_SERVER['REMOTE_ADDR'] ) ? esc_html( $_SERVER['REMOTE_ADDR'] ) : null;
+		$ip = null;
+		if ( !empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
+			$ip = $_SERVER['HTTP_CLIENT_IP'];
+		} else if ( !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+			$ips = explode( ',', $_SERVER['HTTP_X_FORWARDED_FOR'] );
+			$ip = trim( $ips[0] );
+		} else if ( !empty( $_SERVER['REMOTE_ADDR'] ) ) {
+			$ip = $_SERVER['REMOTE_ADDR'];
+		}
+		return $ip;
 	}
 
 	// USER AGENT を取得します。

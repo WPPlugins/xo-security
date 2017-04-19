@@ -715,10 +715,10 @@ class XO_Security_Admin {
 		$output['failed_tarpit'] = $input['failed_tarpit'];
 		$output['login_page'] = $input['login_page'];
 		$output['login_page_name'] = $input['login_page_name'];
-		$output['login_alert'] = $input['login_alert'];
+		$output['login_alert'] = isset( $input['login_alert'] ) ? $input['login_alert'] : false;
 		$output['login_alert_subject'] = $input['login_alert_subject'];
 		$output['login_alert_body'] = $input['login_alert_body'];
-		$output['login_alert_admin_only'] = $input['login_alert_admin_only'];
+		$output['login_alert_admin_only'] = isset( $input['login_alert_admin_only'] ) ? $input['login_alert_admin_only'] : false;
 		$output['auto_truncate'] = $input['auto_truncate'];
 
 		return $output;
@@ -732,8 +732,8 @@ class XO_Security_Admin {
 
 		$output = get_option( 'xo_security_options' );
 
-		$output['xmlrpc'] = $input['xmlrpc'];
-		$output['pingback'] = $input['pingback'];
+		$output['xmlrpc'] = isset( $input['xmlrpc'] ) ? $input['xmlrpc'] : false;
+		$output['pingback'] = isset( $input['pingback'] ) ? $input['pingback'] : false;
 
 		return $output;
 	}
@@ -755,7 +755,7 @@ class XO_Security_Admin {
 			set_transient( 'xo_security_flush_rewrite_rules', true, MINUTE_IN_SECONDS );
 		}
 
-		$output['rest'] = $input['rest'];
+		$output['rest'] = isset( $input['rest'] ) ? $input['rest'] : false;
 		$output['rest_rename'] = $input['rest_rename'];
 		$output['rest_name'] = $input['rest_name'];
 		
@@ -781,7 +781,7 @@ class XO_Security_Admin {
 		}
 		
 		$output['author_archive'] = $input['author_archive'];
-		$output['comment_author_class'] = $input['comment_author_class'];
+		$output['comment_author_class'] = isset( $input['comment_author_class'] ) ? $input['comment_author_class'] : false;
 
 		return $output;
 	}
