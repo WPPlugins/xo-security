@@ -7,7 +7,7 @@ class XO_Security {
 	function __construct() {
 		global $wpdb;
 
-		$this->loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$this->loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		$this->options = get_option( 'xo_security_options' );
 		add_action( 'plugins_loaded', array( $this, 'setup' ), 99999 );
 	}
@@ -18,7 +18,7 @@ class XO_Security {
 	public static function activation() {
 		global $wpdb;
 
-		$loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		if ( $wpdb->get_var( "SHOW TABLES LIKE '{$loginlog_table}'" ) != $loginlog_table ) {
 			$wpdb->query(
 						"CREATE TABLE `{$loginlog_table}` (" .
@@ -42,7 +42,7 @@ class XO_Security {
 	public static function uninstall() {
 		global $wpdb;
 
-		$loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		$wpdb->query( "DROP TABLE {$loginlog_table};" );
 		delete_option( 'xo_security_options' );
 	}
@@ -179,6 +179,10 @@ class XO_Security {
 			$lang = strtolower( substr( $this->get_language(), 0, 2 ) );
 			$whitelangs = explode( ',', strtolower( XO_SECURITY_LANGUAGE_WHITE_LIST ) );
 			if( ! in_array( $lang, $whitelangs ) ) {
+				$blocked_tarpit = isset( $this->options['blocked_tarpit'] ) ? (int) $this->options['blocked_tarpit'] : 0;
+				if ( $blocked_tarpit > 0 ) {
+					sleep( $blocked_tarpit );
+				}
 				wp_redirect( home_url( '/404' ) );
 				exit;
 			}

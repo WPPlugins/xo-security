@@ -2,8 +2,8 @@
 Contributors: ishitaka
 Tags: security, login, pingback, xmlrpc, admin, json, rest, nginx
 Requires at least: 4.0
-Tested up to: 4.7
-Stable tag: 1.6.0
+Tested up to: 4.8
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,11 @@ Please initialize the settings.
 * If you have set the login page, please delete the file.
 
 == Changelog ==
+
+= 1.6.1 =
+
+* Fixed bug that login log was not displayed on multisite.
+* Tested on WordPress 4.8.
 
 = 1.6.0 =
 

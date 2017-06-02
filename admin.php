@@ -108,7 +108,7 @@ class XO_Login_Log_List_Table extends WP_List_Table {
 	function process_bulk_action() {
 		global $wpdb;
 
-		$loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		if ( 'delete' === $this->current_action() ) {
 			$ids = isset( $_GET['loginlog'] ) ? $_GET['loginlog'] : false;
 			if ( !is_array( $ids ) ) {
@@ -125,7 +125,7 @@ class XO_Login_Log_List_Table extends WP_List_Table {
 		global $wpdb;
 		global $current_user;
 
-		$loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		$per_page = $this->get_items_per_page( 'login_log_per_page', 100 );
 		$status = isset( $_GET['status'] ) ? $_GET['status'] : '';
 
@@ -187,7 +187,7 @@ class XO_Security_Admin {
 	function __construct() {
 		global $wpdb;
 
-		$this->loginlog_table = $wpdb->prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
+		$this->loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		$this->options = get_option( 'xo_security_options' );
 
 		add_action( 'plugins_loaded', array( $this, 'setup' ), 99999 );
