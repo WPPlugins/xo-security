@@ -89,7 +89,7 @@ class XO_Security {
 		if ( $disable_rest ) {
 			global $wp_version;
 			if ( version_compare( $wp_version, '4.7' ) >= 0 ) {
-				add_filter( 'rest_authentication_errors', array( $this, 'rest_authentication_errors' ) );
+				add_filter( 'rest_pre_dispatch', array( $this, 'rest_pre_dispatch' ), 10, 3 );
 			} else {
 				$this->disable_rest();
 			}
@@ -102,14 +102,24 @@ class XO_Security {
 		}
 	}
 
-	public function rest_authentication_errors( $result ) {
-		if ( !is_user_logged_in() ) {
-			return new WP_Error(
-				'restapi_cannot_request',
-				__( 'Sorry, cannot request the REST API.', 'xo-security' ),
-				array( 'status' => rest_authorization_required_code() ) );
+	public function rest_pre_dispatch( $response, $handler, $request ) {
+		//if ( is_user_logged_in() )
+		//	return $response;
+
+		$s = isset( $this->options['rest_exclude'] ) ? $this->options['rest_exclude'] : '';
+		if ( $s !== '' ) {
+			$route = $request->get_route();
+			$exclude_names = explode( ',', $s );
+			foreach ( $exclude_names as $exclude_name ) {
+				if ( strpos( $route, $exclude_name . '/' ) !== false )
+					return $response;
+			}
 		}
-		return $result;
+
+		return new WP_Error(
+			'restapi_cannot_request',
+			__( 'Sorry, cannot request the REST API.', 'xo-security' ),
+			array( 'status' => rest_authorization_required_code() ) );
 	}
 
 	public function disable_rest() {

@@ -1,13 +1,13 @@
 === XO Security ===
 Contributors: ishitaka
 Tags: security, login, pingback, xmlrpc, admin, json, rest, nginx
-Requires at least: 4.0
+Requires at least: 4.6
 Tested up to: 4.8
-Stable tag: 1.6.1
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-XO Security plugin enhanced login security.
+XO Security is a plugin to enhance login related security.
 
 == Description ==
 
@@ -51,6 +51,16 @@ Please initialize the settings.
 * If you have set the login page, please delete the file.
 
 == Changelog ==
+
+= 1.7.0 =
+
+* Added a setting to exclude disabling the REST API.
+* Not supported for WordPress 4.5 and earlier.
+
+= 1.6.2 =
+
+* Fixed sort bug in login log.
+* Improve setting page.
 
 = 1.6.1 =
 

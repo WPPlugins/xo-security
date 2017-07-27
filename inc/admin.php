@@ -1,188 +1,12 @@
 <?php
 
-if ( !class_exists( 'WP_List_Table' ) ) {
-	require_once( ABSPATH . 'wp-admin/includes/class-wp-list-table.php' );
-}
-
-class XO_Login_Log_List_Table extends WP_List_Table {
-	function __construct() {
-		parent::__construct( array(
-			'singular' => 'loginlog',
-			'plural' => 'loginlogs',
-			'ajax' => false
-		) );
-		wp_get_current_user();
-	}
-
-	function column_default( $item, $column_name ) {
-		return $item[$column_name];
-	}
-
-	function column_success( $item ) {
-		return $item['success'] ? __( 'Success', 'xo-security' ) : __( 'Failure', 'xo-security' );
-	}
-
-	function column_cb( $item ) {
-		return sprintf( '<input type="checkbox" name="%1$s[]" value="%2$s" />', $this->_args['singular'], $item['id'] );
-	}
-
-	function get_columns() {
-		global $current_user;
-
-		$columns = array(
-			'cb' => '<input type="checkbox" />',
-			'logintime' => __( 'Date', 'xo-security' ),
-			'success' => __( 'Result', 'xo-security' ),
-			'ipaddress' => __( 'IP address', 'xo-security' ),
-			'lang' => __( 'Language', 'xo-security' ),
-			'useragent' => __( 'User Agent', 'xo-security' )
-		);
-		if ( $current_user->has_cap( 'administrator' ) ) {
-			$columns['loginname'] = __( 'Username', 'xo-security' );
-			$columns['failedpassword'] = __( 'Password', 'xo-security' );
-		}
-		return $columns;
-	}
-
-	function get_sortable_columns() {
-		$sortable_columns = array(
-			'logintime' => array( 'logintime', true ),
-			'success' => array( 'success', false ),
-			'ipaddress' => array( 'ipaddress', false ),
-			'lang' => array( 'lang', false ),
-			'loginname' => array( 'loginname', false ),
-		);
-		return $sortable_columns;
-	}
-
-	function get_bulk_actions() {
-		$actions = array( 'delete' => __( 'Delete', 'xo-security' ) );
-		return $actions;
-	}
-
-	// 結果フィルター ドロップ ダウンを表示します。
-	function status_dropdown() {
-		$status = isset( $_GET['status'] ) ? $_GET['status'] : '';
-		echo '<label for="filter-by-status" class="screen-reader-text">' . __( 'Filter by results', 'xo-security' ) . '</label>';
-		echo '<select name="status" id="filter-by-status">';
-		echo '<option' . selected( $status, '', false ) . ' value="">' . __( 'All results', 'xo-security' ) . '</option>';
-		printf( "<option %s value='%s'>%s</option>\n", selected( $status, '0', false ), '0', __( 'Failure', 'xo-security' ) );
-		printf( "<option %s value='%s'>%s</option>\n", selected( $status, '1', false ), '1', __( 'Success', 'xo-security' ) );
-		echo '</select>' . "\n";
-	}
-
-	// ユーザー フィルター ドロップ ダウンを表示します。
-	function users_dropdown() {
-		global $current_user;
-
-		if ( $current_user->has_cap( 'administrator' ) ) {
-			// 管理者
-			$users = get_users();
-			$user_login = isset( $_GET['u'] ) ? $_GET['u'] : '';
-			echo '<label for="filter-by-user" class="screen-reader-text">' . __( 'Filter by user', 'xo-security' ). '</label>';
-			echo '<select name="u" id="filter-by-user">';
-			echo '<option' . selected( $user_login, '', false ) . ' value="">' . __( 'All users', 'xo-security' ) . '</option>';
-			foreach ( $users as $user ) {
-				printf( "<option %s value='%s'>%s</option>\n", selected( $user_login, $user->user_login, false ), esc_html( $user->user_login ), esc_html( $user->user_login ) );
-			}
-			echo '</select>' . "\n";
-		} else {
-			// 管理者以外
-			echo '<label for="filter-by-user" class="screen-reader-text">' . __( 'Filter by user', 'xo-security' ). '</label>';
-			echo '<select name="u" id="filter-by-user">';
-			printf( '<option selected="selected" value="%s">%s</option>', esc_html( $current_user->user_login ), esc_html( $current_user->user_login ) );
-			echo '</select>' . "\n";
-		}
-	}
-
-	function extra_tablenav( $which ) {
-		echo '<div class="alignleft actions">';
-		if ( 'top' == $which && !is_singular() ) {
-			$this->status_dropdown();
-			$this->users_dropdown();
-			submit_button( __( 'Filter', 'xo-security' ), 'button', 'filter_action', false, array( 'id' => 'post-query-submit' ) );
-		}
-		echo '</div>';
-	}
-
-	function process_bulk_action() {
-		global $wpdb;
-
-		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
-		if ( 'delete' === $this->current_action() ) {
-			$ids = isset( $_GET['loginlog'] ) ? $_GET['loginlog'] : false;
-			if ( !is_array( $ids ) ) {
-				$ids = array( $ids );
-			}
-			$ids = implode( ',', $ids );
-			if ( !empty( $ids ) ) {
-				$wpdb->query( "DELETE FROM `{$loginlog_table}` WHERE id IN($ids);" );
-			}
-		}
-	}
-
-	function prepare_items() {
-		global $wpdb;
-		global $current_user;
-
-		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
-		$per_page = $this->get_items_per_page( 'login_log_per_page', 100 );
-		$status = isset( $_GET['status'] ) ? $_GET['status'] : '';
-
-		if ( $current_user->has_cap( 'administrator' ) ) {
-			$user_login = isset( $_GET['u'] ) ? $_GET['u'] : '';
-		} else {
-			$user_login = $current_user->user_login;
-		}
-
-		list( $columns, $hidden ) = $this->get_column_info();
-		$sortable = $this->get_sortable_columns();
-		$this->_column_headers = array( $columns, $hidden, $sortable );
-
-		$this->process_bulk_action();
-
-		// WHERE 句
-		$status = esc_sql( $status );
-		$user_login = esc_sql( $user_login );
-		$where = ($status == '') ? '' : "success={$status}";
-		$where .= ($user_login == '') ? '' : (($where == '') ? '' : " AND ") . "user_name='{$user_login}'";
-		$where = ($where == '') ? '' : ' WHERE ' . $where;
-
-		// 全データ件数を取得する
-		$total_items = intval( $wpdb->get_var( "SELECT count(*) FROM `{$loginlog_table}`{$where}" ) );
-
-		// 1ページ分のデータを取得する
-		$orderby = (!empty( $_REQUEST['orderby'] )) ? $_REQUEST['orderby'] : 'login_time';
-		$order = (!empty( $_REQUEST['order'] )) ? $_REQUEST['order'] : 'desc';
-		$current_page = $this->get_pagenum();
-		$start = ($current_page - 1) * $per_page;
-		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT `id`,`success`,`login_time`,`ip_address`,`lang`,`user_agent`,`user_name`,`failed_password`" .
-			"FROM {$loginlog_table}{$where} ORDER BY `{$orderby}` {$order} LIMIT %d, %d;", $start, $per_page
-		), 'ARRAY_A' );
-		foreach($rows as $row) {
-			$item = array(
-				'id' => $row['id'],
-				'success' => $row['success'],
-				'logintime' => $row['login_time'],
-				'ipaddress' => $row['ip_address'],
-				'lang' => $row['lang'],
-				'useragent' => $row['user_agent'],
-				'loginname' => $row['user_name'],
-				'failedpassword' => esc_html( $row['failed_password'] )
-			);
-			$this->items[] = $item;
-		}
-
-		$this->set_pagination_args( array( 'total_items' => $total_items, 'per_page' => $per_page, 'total_pages' => ceil( $total_items / $per_page ) ) );
-	}
-}
+require_once( XO_SECURITY_DIR . 'inc/class-log-list-table.php' );
 
 class XO_Security_Admin {
 	private $list_table;
 	private $loginlog_table;
 	private $options;
-	private $loginfile_content = "<?php require_once './wp-login.php'; ?>\n";
+	private $loginfile_content = "<?php require_once './wp-login.php'; ?>";
 
 	function __construct() {
 		global $wpdb;
@@ -206,7 +30,7 @@ class XO_Security_Admin {
 	}
 
 	function admin_bar_init() {
-		wp_enqueue_style( 'xo-security-admin', plugins_url( 'admin.css', __FILE__ ), false, XO_SECURITY_VERSION );
+		wp_enqueue_style( 'xo-security-admin', XO_SECURITY_URL . '/css/admin.css', false, XO_SECURITY_VERSION );
 	}
 
 	// 管理画面メニューを追加します。
@@ -215,8 +39,15 @@ class XO_Security_Admin {
 		add_action( "load-{$login_log_page}", array( $this, 'add_login_log_page_tabs' ) );
 
 		$settings_page = add_options_page( 'XO Security', 'XO Security', 'manage_options', 'xo-security-settings', array( $this, 'option_page' ) );
+		add_action( "admin_print_scripts-{$settings_page}", array( $this, 'settings_page_scripts' ) );
 		add_action( "load-{$settings_page}", array( $this, 'add_settings_page_tabs' ) );
 		add_filter( "admin_head-{$settings_page}", array( $this, 'options_page_add_js' ) );
+	}
+
+	function settings_page_scripts() {
+		$min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
+		wp_enqueue_script( 'jquery-chosen', XO_SECURITY_URL . "/js/chosen.jquery{$min}.js", array( 'jquery' ), '1.7.0' );
+		wp_enqueue_style( 'jquery-chosen', XO_SECURITY_URL . "/css/chosen{$min}.css", false, '1.7.0' );
 	}
 
 	// ログインログ ページにタブを追加します。
@@ -310,67 +141,80 @@ class XO_Security_Admin {
 	function options_page_add_js() {
 ?>
 <script type="text/javascript">
-	jQuery(document).ready(function($) {
-		var
-			site_url = '<?php echo site_url('/'); ?>',
-			field_interval = $('#field_interval'),
-			field_login_page = $('#field_login_page'),
-			field_login_page_name = $('#field_login_page_name'),
-			field_rest_rename = $('#field_rest_rename'),
-			field_rest_name = $('#field_rest_name'),
-			interval_change = function () {
-				if ('0' === field_interval.val()) {
-					$('#field_limit_count').attr("disabled", "disabled");
+jQuery(document).ready(function($) {
+	var
+		site_url = '<?php echo site_url('/'); ?>',
+		field_interval = $('#field_interval'),
+		field_login_page = $('#field_login_page'),
+		field_login_page_name = $('#field_login_page_name'),
+		field_rest = $('#field_rest'),
+		field_rest_exclude = $('#field_rest_exclude'),
+		field_rest_rename = $('#field_rest_rename'),
+		field_rest_name = $('#field_rest_name'),
+		interval_change = function () {
+			if ('0' === field_interval.val()) {
+				$('#field_limit_count').attr("disabled", "disabled");
+			} else {
+				$('#field_limit_count').removeAttr("disabled");
+			}
+		},
+		login_page_change = function() {
+			if (field_login_page.prop("checked")) {
+				field_login_page_name.removeAttr("disabled");
+			} else {
+				field_login_page_name.attr("disabled", "disabled");
+			}
+			loginurl_update();
+		},
+		loginurl_update = function() {
+			if (field_login_page.prop("checked")) {
+				var login_url = field_login_page_name.val();
+				if (login_url !== '') {
+					login_url = login_url.toLowerCase().replace(/[^\w-]/g, '');
+					field_login_page_name.val(login_url);
+					$('#login_url').text(site_url + login_url + '.php');
 				} else {
-					$('#field_limit_count').removeAttr("disabled");
+					$('#login_url').text('');
 				}
-			},
-			login_page_change = function() {
-				if (field_login_page.prop("checked")) {
-					field_login_page_name.removeAttr("disabled");
-				} else {
-					field_login_page_name.attr("disabled", "disabled");
-				}
-				loginurl_update();
-			},
-			loginurl_update = function() {
-				if (field_login_page.prop("checked")) {
-					var login_url = field_login_page_name.val();
-					if (login_url !== '') {
-						login_url = login_url.toLowerCase().replace(/[^\w-]/g, '');
-						field_login_page_name.val(login_url);
-						$('#login_url').text(site_url + login_url + '.php');
-					} else {
-						$('#login_url').text('');
-					}
-				} else {
-					$('#login_url').text(site_url + 'wp-login.php');
-				}
-			},
-			rest_rename_change = function() {
-				if (field_rest_rename.prop("checked")) {
-					field_rest_name.removeAttr("disabled");
-				} else {
-					field_rest_name.attr("disabled", "disabled");
-				}
-				rest_name_update();
-			},
-			rest_name_update = function() {
-				var rest_name = field_rest_name.val();
-				if (rest_name !== undefined) {
-					rest_name = rest_name.toLowerCase().replace(/[^\w-]/g, '');
-					field_rest_name.val(rest_name);
-				}
-			};
-		field_interval.change(interval_change);
-		field_login_page.change(login_page_change);
-		field_login_page_name.change(loginurl_update);
-		field_rest_rename.change(rest_rename_change);
-		field_rest_name.change(rest_name_update);
-		interval_change();
-		login_page_change();
-		rest_rename_change();
-	});
+			} else {
+				$('#login_url').text(site_url + 'wp-login.php');
+			}
+		},
+		rest_change = function() {
+			if (field_rest.prop("checked")) {
+				field_rest_exclude.prop('disabled', false).trigger("chosen:updated");
+			} else {
+				field_rest_exclude.prop('disabled', true).trigger("chosen:updated");
+			}
+		},
+		rest_rename_change = function() {
+			if (field_rest_rename.prop("checked")) {
+				field_rest_name.removeAttr("disabled");
+			} else {
+				field_rest_name.attr("disabled", "disabled");
+			}
+			rest_name_update();
+		},
+		rest_name_update = function() {
+			var rest_name = field_rest_name.val();
+			if (rest_name !== undefined) {
+				rest_name = rest_name.toLowerCase().replace(/[^\w-]/g, '');
+				field_rest_name.val(rest_name);
+			}
+		};
+
+	field_interval.change(interval_change);
+	field_login_page.change(login_page_change);
+	field_login_page_name.change(loginurl_update);
+	field_rest.change(rest_change);
+	field_rest_rename.change(rest_rename_change);
+	field_rest_name.change(rest_name_update);
+	interval_change();
+	login_page_change();
+	rest_rename_change();
+
+	$('.chosen').chosen({ no_results_text: "<?php _e( 'No results match', 'xo-security' ); ?>" });
+});
 </script>
 <?php
 	}
@@ -483,6 +327,11 @@ class XO_Security_Admin {
 					<th scope="row" class="status-check"><span class="<?php echo ( $login_alert ? 'check-on' : 'check-off' ); ?>"></span></th>
 					<td class="status-title"><?php _e( 'Login Alert', 'xo-security' ); ?></td>
 					<td class="status-description"><?php _e( 'Send a mail when you log in.', 'xo-security' ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo ( ( defined( 'XO_SECURITY_LANGUAGE_WHITE_LIST' ) && XO_SECURITY_LANGUAGE_WHITE_LIST !== '' ) ? 'check-on' : 'check-off' ); ?>"></span></th>
+					<td class="status-title"><?php _e( 'Login language Restrictions', 'xo-security' ); ?></td>
+					<td class="status-description"><?php _e( 'Limit the languages that can be logged in.', 'xo-security' ); ?></td>
 				</tr>
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo ( $xmlrpc ? 'check-on' : 'check-off' ); ?>"></span></th>
@@ -616,6 +465,20 @@ class XO_Security_Admin {
 	function option_page_field_rest() {
 		$c = isset( $this->options['rest'] ) ? $this->options['rest'] : false;
 		echo '<label for="field_rest"><input id="field_rest" name="xo_security_options[rest]" type="checkbox" value="1" class="code" ' . checked( 1, $c, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
+
+		$rest_exclude = isset( $this->options['rest_exclude'] ) ? $this->options['rest_exclude'] : '';
+		echo '<p><label for="field_rest_exclude">' . __( 'Exclude:', 'xo-security' ) . ' ';
+		echo '<select id="field_rest_exclude" name="xo_security_options[rest_exclude][]" class="chosen regular-text" data-placeholder="' . __( 'Select Some Options', 'xo-security' ) . '" multiple="multiple"' . ( $c == 1 ? '' : ' disabled="true"' ) . '>';
+		echo '<option value="oembed"' . ( strpos( $rest_exclude, 'oembed' ) !== false ? ' selected' : '' ) . '>oEmbed</option>';
+		echo '<option value="jetpack"' . ( strpos( $rest_exclude, 'jetpack' ) !== false ? ' selected' : '' ) . '>Jetpack</option>';
+		echo '<option value="contact-form-7"' . ( strpos( $rest_exclude, 'contact-form-7' ) !== false ? ' selected' : '' ) . '>Contact Form 7</option>';
+		echo '</select>';
+		echo '</p>';
+
+		global $wp_version;
+		if ( version_compare( $wp_version, '4.8', '<' ) ) {
+			echo '<p>' . __( 'Exclusion setting is valid only in WordPress version 4.7 or later.', 'xo-security' ) . '</p>';
+		}
 	}
 
 	function option_page_field_rest_rename() {
@@ -756,6 +619,11 @@ class XO_Security_Admin {
 		}
 
 		$output['rest'] = isset( $input['rest'] ) ? $input['rest'] : false;
+		if ( isset( $input['rest_exclude'] ) && is_array( $input['rest_exclude'] ) ) {
+			$output['rest_exclude'] = implode( ',', $input['rest_exclude'] );
+		} else {
+			$output['rest_exclude'] = '';
+		}
 		$output['rest_rename'] = $input['rest_rename'];
 		$output['rest_name'] = $input['rest_name'];
 		
