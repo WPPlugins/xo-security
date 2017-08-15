@@ -9,6 +9,7 @@ class XO_Security {
 
 		$this->loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		$this->options = get_option( 'xo_security_options' );
+
 		add_action( 'plugins_loaded', array( $this, 'setup' ), 99999 );
 	}
 
@@ -21,7 +22,7 @@ class XO_Security {
 		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		if ( $wpdb->get_var( "SHOW TABLES LIKE '{$loginlog_table}'" ) != $loginlog_table ) {
 			$wpdb->query(
-						"CREATE TABLE `{$loginlog_table}` (" .
+					"CREATE TABLE `{$loginlog_table}` (" .
 					"`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT," .
 					"`success` boolean NOT NULL," .
 					"`login_time` datetime NOT NULL DEFAULT '0000-00-00 00:00:00'," .
@@ -57,36 +58,31 @@ class XO_Security {
 		add_filter( 'shake_error_codes', array( $this, 'login_failure_shake' ) );
 		add_filter( 'wp_authenticate_user', array( $this, 'authenticate_user' ), 99999, 2 );
 
-		$login_page = isset( $this->options['login_page'] ) ? $this->options['login_page'] : false;
-		if ( $login_page ) {
+		if ( isset( $this->options['login_page'] ) && $this->options['login_page'] ) {
 			add_action( 'login_init', array( $this, 'login_page_login_init' ) );
 			add_filter( 'site_url', array( $this, 'login_page_site_url' ), 10, 4 );
 			add_filter( 'wp_redirect', array( $this, 'login_page_wp_redirect' ), 10, 2 );
 		}
 
-		$disable_author_archive = isset( $this->options['author_archive'] ) ? $this->options['author_archive'] : false;
-		if ( $disable_author_archive ) {
+		if ( isset( $this->options['author_archive'] ) && $this->options['author_archive'] ) {
 			add_filter( 'author_rewrite_rules', array( $this, 'author_rewrite_rules' ) );
 			add_action( 'init', array( $this, 'author_rewrite' ) );
 		}
 
-		$disable_comment_author_class = isset( $this->options['comment_author_class'] ) ? $this->options['comment_author_class'] : false;
-		if ( $disable_comment_author_class ) {
+		if ( isset( $this->options['comment_author_class'] ) && $this->options['comment_author_class'] ) {
 			add_filter( 'comment_class', array( $this, 'remove_comment_author_class' ) );
 		}
 
-		$disable_xmlrpc = isset( $this->options['xmlrpc'] ) ? $this->options['xmlrpc'] : false;
-		if ( $disable_xmlrpc ) {
+		if ( isset( $this->options['xmlrpc'] ) && $this->options['xmlrpc'] ) {
 			add_filter( 'xmlrpc_enabled', array( $this, 'xmlrpc_enabled' ) );
 		}
-		$disable_pingback = isset( $this->options['pingback'] ) ? $this->options['pingback'] : false;
-		if ( $disable_pingback ) {
+
+		if ( isset( $this->options['pingback'] ) && $this->options['pingback'] ) {
 			add_filter( 'xmlrpc_methods', array( $this, 'remove_pingback' ) );
 			add_filter( 'wp_headers', array( $this, 'remove_x_pingback' ) );
 		}
 
-		$disable_rest = isset( $this->options['rest'] ) ? $this->options['rest'] : false;
-		if ( $disable_rest ) {
+		if ( isset( $this->options['rest'] ) && $this->options['rest'] ) {
 			global $wp_version;
 			if ( version_compare( $wp_version, '4.7' ) >= 0 ) {
 				add_filter( 'rest_pre_dispatch', array( $this, 'rest_pre_dispatch' ), 10, 3 );
@@ -94,11 +90,16 @@ class XO_Security {
 				$this->disable_rest();
 			}
 		}
-		$rest_rename = isset( $this->options['rest_rename'] ) ? $this->options['rest_rename'] : false;
-		if ( $rest_rename ) {
+
+		if ( isset( $this->options['rest_rename'] ) && $this->options['rest_rename'] ) {
 			if ( has_action( 'wp_head', 'rest_output_link_wp_head' ) )
 				remove_action( 'wp_head', 'rest_output_link_wp_head', 10 );
 			add_filter( 'rest_url_prefix', array( $this, 'rest_url_prefix' ) );
+		}
+
+		if ( isset( $this->options['login_captcha'] ) && ( $this->options['login_captcha'] != '' ) ) {
+			add_filter( 'login_form', array( $this, 'login_form' ) );
+			add_filter( 'wp_authenticate_user', array( $this, 'authenticate_user_by_captcha' ), 9, 1 );
 		}
 	}
 
@@ -111,7 +112,7 @@ class XO_Security {
 			$route = $request->get_route();
 			$exclude_names = explode( ',', $s );
 			foreach ( $exclude_names as $exclude_name ) {
-				if ( strpos( $route, $exclude_name . '/' ) !== false )
+				if ( strpos( $route, $exclude_name . '/' ) === 1 )
 					return $response;
 			}
 		}
@@ -138,7 +139,7 @@ class XO_Security {
 	}
 
 	public function rest_url_prefix() {
-		if ( !empty( $this->options['rest_name'] ) ) {
+		if ( ! empty( $this->options['rest_name'] ) ) {
 			return $this->options['rest_name'];
 		}
 	}
@@ -163,7 +164,7 @@ class XO_Security {
 	}
 
 	public function authenticate_user( $user, $password ) {
-		if ( !is_wp_error( $user ) && !$this->is_login_ok() ) {
+		if ( ! is_wp_error( $user ) && ! $this->is_login_ok() ) {
 			$blocked_tarpit = isset( $this->options['blocked_tarpit'] ) ? (int) $this->options['blocked_tarpit'] : 0;
 			if ( $blocked_tarpit > 0 ) {
 				sleep( $blocked_tarpit );
@@ -173,15 +174,47 @@ class XO_Security {
 		return $user;
 	}
 
+	public function authenticate_user_by_captcha( $user ) {
+		if ( ! is_wp_error( $user ) ) {
+			if ( ! session_id() ) {
+				@session_start();
+			}
+			if ( ! empty( $_SESSION['xo_security_captcha'] ) ) {
+				if ( ! empty( $_POST['xo_security_captcha'] ) ) {
+					$captcha = $_SESSION['xo_security_captcha'];
+					$_SESSION['xo_security_captcha'] = '';
+					$input = $_POST['xo_security_captcha'];
+					if ( $captcha != $input ) {
+						$user = new WP_Error( 'captcha_login', __( 'The CAPTCHA code is wrong.', 'xo-security' ) );
+					}
+				} else {
+					$user = new WP_Error( 'captcha_login', __( 'Please enter the CAPTCHA code.', 'xo-security' ) );
+				}
+			}
+		}
+		return $user;
+	}
+
 	public function login_error_message( $error ) {
-		if ( !$this->is_login_ok() ) {
+		global $errors;
+
+		if ( ! $this->is_login_ok() ) {
 			$blocked_tarpit = isset( $this->options['blocked_tarpit'] ) ? (int) $this->options['blocked_tarpit'] : 0;
 			if ( $blocked_tarpit > 0 ) {
 				sleep( $blocked_tarpit );
 			}
 			return __( 'We restrict the login right now.', 'xo-security' );
 		}
-		return __( 'Username or password is incorrect', 'xo-security' );
+
+		$err_codes = $errors->get_error_codes();
+		if ( in_array( 'captcha_login', $err_codes ) ) {
+			return $error;
+		}
+
+		if ( isset( $this->options['invalidate_detail_login_message'] ) && $this->options['invalidate_detail_login_message'] )
+			return __( 'Username or password is incorrect', 'xo-security' );
+
+		return $error;
 	}
 
 	public function login_init() {
@@ -198,7 +231,7 @@ class XO_Security {
 			}
 		}
 
-		if ( !$this->is_login_ok() ) {
+		if ( ! $this->is_login_ok() ) {
 			wp_redirect( home_url( '/404' ) );
 			exit;
 		}
@@ -288,12 +321,12 @@ class XO_Security {
 	// クライアントの IP アドレスを取得します。
 	private function get_ipaddress() {
 		$ip = null;
-		if ( !empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
+		if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
 			$ip = $_SERVER['HTTP_CLIENT_IP'];
-		} else if ( !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+		} else if ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
 			$ips = explode( ',', $_SERVER['HTTP_X_FORWARDED_FOR'] );
 			$ip = trim( $ips[0] );
-		} else if ( !empty( $_SERVER['REMOTE_ADDR'] ) ) {
+		} else if ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
 			$ip = $_SERVER['REMOTE_ADDR'];
 		}
 		return $ip;
@@ -421,7 +454,8 @@ class XO_Security {
 				$locked = true;
 			}
 		}
-		if ( !$locked ) {
+
+		if ( ! $locked ) {
 			$user_agent = $this->get_user_agent();
 			if ( $user_agent === '' ) {
 				$locked = true;
@@ -430,17 +464,17 @@ class XO_Security {
 					$locked = true;
 					$whites = explode( ',', XO_SECURITY_UA_WHITE_LIST );
 					foreach ( $whites as $white ) {
-						if ( !( stripos( $user_agent, $white ) === false ) ) {
+						if ( ! ( stripos( $user_agent, $white ) === false ) ) {
 							$locked = false;
 							break;
 						}
 					}
 				}
-				if ( !$locked ) {
+				if ( ! $locked ) {
 					if ( defined( 'XO_SECURITY_UA_BLACK_LIST' ) && XO_SECURITY_UA_BLACK_LIST !== '' ) {
 						$blocks = explode( ',', XO_SECURITY_UA_BLACK_LIST );
 						foreach ( $blocks as $block ) {
-							if ( !( stripos( $user_agent, $block ) === false ) ) {
+							if ( ! ( stripos( $user_agent, $block ) === false ) ) {
 								$locked = true;
 								break;
 							}
@@ -449,6 +483,16 @@ class XO_Security {
 				}
 			}
 		}
-		return !$locked;
+
+		return ! $locked;
+	}
+
+	function login_form( ) {
+		$char_mode = isset( $this->options['login_captcha'] ) ? $this->options['login_captcha'] : 'en';
+		echo '<p><img id="xo-security-captcha" src="'. XO_SECURITY_URL . '/captcha/captcha.php?char_mode=' . $char_mode . '" alt="CAPTCHA"></p>';
+		echo '<p>';
+		echo '<label for="xo_security_captcha">' . esc_html__( 'CAPTCHA Code', 'xo-security' ) . '</label><br />';
+		echo '<input type="text" name="xo_security_captcha" id="xo_security_captcha" class="input" value="" size="10" aria-required="true" />';
+		echo '</p>' . "\n";
 	}
 }

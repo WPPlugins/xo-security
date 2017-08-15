@@ -3,7 +3,7 @@ Contributors: ishitaka
 Tags: security, login, pingback, xmlrpc, admin, json, rest, nginx
 Requires at least: 4.6
 Tested up to: 4.8
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ This plugin does not write to .htaccess files. Nginx also works.
 * Record login log.
 * Limit login attempts.
 * Login Alert.
+* Login CAPTCHA.
 * Change login page URL.
 * Block access to wp-admin.
 * Disable XML-RPC.
@@ -51,6 +52,11 @@ Please initialize the settings.
 * If you have set the login page, please delete the file.
 
 == Changelog ==
+
+= 1.8.0 =
+
+* Added WooCommerce to exclusion item of the REST API invalid.
+* Added CAPTCHA to the login page.
 
 = 1.7.0 =
 

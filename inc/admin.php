@@ -289,8 +289,9 @@ jQuery(document).ready(function($) {
 
 	function status_page() {
 		$interval = isset( $this->options['interval'] ) ? $this->options['interval'] : '0';
-		$login_alert = isset( $this->options['login_alert'] ) ? $this->options['login_alert'] : false;
 		$login_page = isset( $this->options['login_page'] ) ? $this->options['login_page'] : false;
+		$login_alert = isset( $this->options['login_alert'] ) ? $this->options['login_alert'] : false;
+		$login_captcha = isset( $this->options['login_captcha'] ) ? ( $this->options['login_captcha'] != '' ) : false;
 		$xmlrpc = isset( $this->options['xmlrpc'] ) ? $this->options['xmlrpc'] : false;
 		$pingback = isset( $this->options['pingback'] ) ? $this->options['pingback'] : false;
 		$rest = isset( $this->options['rest'] ) ? $this->options['rest'] : false;
@@ -327,6 +328,11 @@ jQuery(document).ready(function($) {
 					<th scope="row" class="status-check"><span class="<?php echo ( $login_alert ? 'check-on' : 'check-off' ); ?>"></span></th>
 					<td class="status-title"><?php _e( 'Login Alert', 'xo-security' ); ?></td>
 					<td class="status-description"><?php _e( 'Send a mail when you log in.', 'xo-security' ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo ( $login_captcha ? 'check-on' : 'check-off' ); ?>"></span></th>
+					<td class="status-title"><?php _e( 'Login CAPTCHA', 'xo-security' ); ?></td>
+					<td class="status-description"><?php _e( 'Add CAPTCHA to the login page.', 'xo-security' ); ?></td>
 				</tr>
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo ( ( defined( 'XO_SECURITY_LANGUAGE_WHITE_LIST' ) && XO_SECURITY_LANGUAGE_WHITE_LIST !== '' ) ? 'check-on' : 'check-off' ); ?>"></span></th>
@@ -380,6 +386,8 @@ jQuery(document).ready(function($) {
 		add_settings_field( 'failed_tarpit', __( 'Failure time delay', 'xo-security' ), array( $this, 'option_page_field_failed_tarpit' ), 'xo_security_login', 'xo_security_login_section' );
 		add_settings_field( 'login_page', __( 'Modify login page', 'xo-security' ), array( $this, 'option_page_field_login_page' ), 'xo_security_login', 'xo_security_login_section' );
 		add_settings_field( 'login_alert', __( 'Login Alert', 'xo-security' ), array( $this, 'option_page_field_login_alert' ), 'xo_security_login', 'xo_security_login_section' );
+		add_settings_field( 'login_captcha', __( 'Login CAPTCHA', 'xo-security' ), array( $this, 'option_page_field_login_captcha' ), 'xo_security_login', 'xo_security_login_section' );
+		add_settings_field( 'login_languages', __( 'Login language Restrictions', 'xo-security' ), array( $this, 'option_page_field_login_languages' ), 'xo_security_login', 'xo_security_login_section' );
 		add_settings_field( 'auto_truncate', __( 'Automatic removal of log', 'xo-security' ), array( $this, 'option_page_field_auto_truncate' ), 'xo_security_login', 'xo_security_login_section' );
 
 		register_setting( 'xo_security_xmlrpc', 'xo_security_options', array( $this, 'xmlrpc_sanitize' ) );
@@ -434,6 +442,24 @@ jQuery(document).ready(function($) {
 		echo '<p><label for="field_login_alert_admin_only"><input id="field_login_alert_admin_only" name="xo_security_options[login_alert_admin_only]" type="checkbox" value="1" class="code" ' . checked( 1, $login_alert_admin_only, false ) . ' /> ' . __( 'Administrators only', 'xo-security' ) . '</label></p>';
 	}
 
+	function option_page_field_login_captcha() {
+		$login_captcha = isset( $this->options['login_captcha'] ) ? $this->options['login_captcha'] : '';
+		echo '<select id="field_login_captcha" name="xo_security_options[login_captcha]">';
+		echo '<option value=""' . ($login_captcha == '' ? ' selected' : '') . '>' . __( 'Disabled', 'xo-security' ) . '</option>';
+		echo '<option value="en"' . ($login_captcha == 'en' ? ' selected' : '') . '>' . __( 'Alphanumeric', 'xo-security' ) . '</option>';
+		echo '<option value="jp"' . ($login_captcha == 'jp' ? ' selected' : '') . '>' . __( 'Hiragana (Japanese)', 'xo-security' ) . '</option>';
+		echo '</select>';
+	}
+
+	function option_page_field_login_languages() {
+		$login_languages = defined( 'XO_SECURITY_LANGUAGE_WHITE_LIST' ) ? XO_SECURITY_LANGUAGE_WHITE_LIST : '';
+		if ( $login_languages ) {
+			echo '<p><code>' . $login_languages . '</code></p>';
+		} else {
+			echo '<p>' . __( 'Disabled', 'xo-security' ) . '</p>';
+		}
+	}
+
 	function option_page_field_auto_truncate() {
 		$auto_truncate = isset( $this->options['auto_truncate'] ) ? $this->options['auto_truncate'] : '0';
 		echo '<select id="field_auto_truncate" name="xo_security_options[auto_truncate]">';
@@ -466,12 +492,19 @@ jQuery(document).ready(function($) {
 		$c = isset( $this->options['rest'] ) ? $this->options['rest'] : false;
 		echo '<label for="field_rest"><input id="field_rest" name="xo_security_options[rest]" type="checkbox" value="1" class="code" ' . checked( 1, $c, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
 
-		$rest_exclude = isset( $this->options['rest_exclude'] ) ? $this->options['rest_exclude'] : '';
+		$select_items = isset( $this->options['rest_exclude'] ) ? explode( ',', $this->options['rest_exclude'] ) : array();
+		$items = array(
+			'oembed' => 'oEmbed',
+			'jetpack' => 'Jetpack',
+			'contact-form-7' => 'Contact Form 7',
+			'wc' => 'WooCommerce',
+		);
+
 		echo '<p><label for="field_rest_exclude">' . __( 'Exclude:', 'xo-security' ) . ' ';
 		echo '<select id="field_rest_exclude" name="xo_security_options[rest_exclude][]" class="chosen regular-text" data-placeholder="' . __( 'Select Some Options', 'xo-security' ) . '" multiple="multiple"' . ( $c == 1 ? '' : ' disabled="true"' ) . '>';
-		echo '<option value="oembed"' . ( strpos( $rest_exclude, 'oembed' ) !== false ? ' selected' : '' ) . '>oEmbed</option>';
-		echo '<option value="jetpack"' . ( strpos( $rest_exclude, 'jetpack' ) !== false ? ' selected' : '' ) . '>Jetpack</option>';
-		echo '<option value="contact-form-7"' . ( strpos( $rest_exclude, 'contact-form-7' ) !== false ? ' selected' : '' ) . '>Contact Form 7</option>';
+		foreach ( $items as $key => $value ) {
+			echo '<option value="' . $key . '"' . ( in_array( $key, $select_items ) ? ' selected' : '' ) . '>' . $value . '</option>';
+		}
 		echo '</select>';
 		echo '</p>';
 
@@ -508,8 +541,8 @@ jQuery(document).ready(function($) {
 		$output = get_option( 'xo_security_options' );
 
 		$input['interval'] = isset( $input['interval'] ) ? intval( $input['interval'] ) : 0;
+		$input['limit_count'] = isset( $input['limit_count'] ) ? intval( $input['limit_count'] ) : 4;
 		if ( $input['interval'] > 0 ) {
-			$input['limit_count'] = isset( $input['limit_count'] ) ? intval( $input['limit_count'] ) : 4;
 			if ( 0 >= $input['limit_count'] || $input['limit_count'] > 100 ) {
 				add_settings_error( 'xo_security', 'limit_count', __( 'Attempts to limit the number of times enter numbers from 1 to 100.', 'xo-security' ) );
 			}
@@ -582,6 +615,7 @@ jQuery(document).ready(function($) {
 		$output['login_alert_subject'] = $input['login_alert_subject'];
 		$output['login_alert_body'] = $input['login_alert_body'];
 		$output['login_alert_admin_only'] = isset( $input['login_alert_admin_only'] ) ? $input['login_alert_admin_only'] : false;
+		$output['login_captcha'] = $input['login_captcha'];
 		$output['auto_truncate'] = $input['auto_truncate'];
 
 		return $output;
