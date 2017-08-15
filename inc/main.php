@@ -98,8 +98,20 @@ class XO_Security {
 		}
 
 		if ( isset( $this->options['login_captcha'] ) && ( $this->options['login_captcha'] != '' ) ) {
+			add_action( 'wp_loaded', array( $this, 'session_start' ) );
 			add_filter( 'login_form', array( $this, 'login_form' ) );
 			add_filter( 'wp_authenticate_user', array( $this, 'authenticate_user_by_captcha' ), 9, 1 );
+		}
+	}
+
+	function session_start() {
+		if( ! isset( $_SESSION ) ) {
+			if ( ! defined( 'XMLRPC_REQUEST' ) ) {
+				if ( version_compare( PHP_VERSION, '5.2.0' ) >= 0 )
+					@ini_set( 'session.cookie_httponly', 1 );
+				session_cache_limiter( 'private, must-revalidate' );
+				session_start();
+			}
 		}
 	}
 
@@ -176,9 +188,8 @@ class XO_Security {
 
 	public function authenticate_user_by_captcha( $user ) {
 		if ( ! is_wp_error( $user ) ) {
-			if ( ! session_id() ) {
-				@session_start();
-			}
+			//if ( ! session_id() )
+			//	session_start();
 			if ( ! empty( $_SESSION['xo_security_captcha'] ) ) {
 				if ( ! empty( $_POST['xo_security_captcha'] ) ) {
 					$captcha = $_SESSION['xo_security_captcha'];

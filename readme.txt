@@ -3,7 +3,7 @@ Contributors: ishitaka
 Tags: security, login, pingback, xmlrpc, admin, json, rest, nginx
 Requires at least: 4.6
 Tested up to: 4.8
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,11 @@ Please initialize the settings.
 * If you have set the login page, please delete the file.
 
 == Changelog ==
+
+= 1.8.1 =
+
+* Fixed minor bugs.
+* Deleted unused files.
 
 = 1.8.0 =
 

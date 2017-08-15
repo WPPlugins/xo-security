@@ -456,7 +456,7 @@ jQuery(document).ready(function($) {
 		if ( $login_languages ) {
 			echo '<p><code>' . $login_languages . '</code></p>';
 		} else {
-			echo '<p>' . __( 'Disabled', 'xo-security' ) . '</p>';
+			echo '<p><code>' . __( 'Disabled', 'xo-security' ) . '</code></p>';
 		}
 	}
 
