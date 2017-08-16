@@ -70,11 +70,20 @@ $img = imagecreate( $captcha_image_width, $captcha_image_height );
 // 背景色を指定(白色)
 imagecolorallocate( $img, 255, 255, 255 );
 
+$gd_info = gd_info();
+
 // ダミー文字を描画
 for ( $i = 0; $i < mb_strlen( $dummy_string ); $i++ ) {
 	$x = ( $captcha_image_width / mb_strlen( $dummy_string ) ) * $i + mt_rand( -$captcha_font_size / 15, $captcha_font_size / 15 );
 	$y = ( $captcha_image_height + $captcha_font_size) / 2 + mt_rand( -$captcha_image_height / 5, $captcha_image_height / 5 );
 	$c = mt_rand( 32, 128 );
+
+	if ( $gd_info['JIS-mapped Japanese Font Support'] ) {
+		$char = mb_convert_encoding( mb_substr( $dummy_string, $i, 1 ), 'SJIS', 'UTF-8' );
+	} else {
+		$char = mb_substr( $dummy_string, $i, 1 );
+	}
+
 	imagettftext(
 		$img,
 		mt_rand( $captcha_font_size * 1.2, $captcha_font_size * 1.4 ),
@@ -83,7 +92,7 @@ for ( $i = 0; $i < mb_strlen( $dummy_string ); $i++ ) {
 		$y,
 		imagecolorallocate( $img, $c, $c, $c ),
 		$dummy_fonts[mt_rand( 0, count( $dummy_fonts ) - 1 )],
-		mb_substr( mb_convert_encoding( $dummy_string, 'UTF-8' ), $i, 1, 'UTF-8' )
+		$char
 	);
 }
 
@@ -92,6 +101,13 @@ for ( $i = 0; $i < mb_strlen( $string ); $i++ ) {
 	$x = ( ( $captcha_image_width - 8 ) / mb_strlen( $string ) ) * $i + mt_rand( -$captcha_font_size / 10, $captcha_font_size / 10 ) + 4;
 	$y = ( $captcha_image_height + $captcha_font_size) / 2 + mt_rand( -$captcha_image_height / 10 , $captcha_image_height / 10 );
 	$c = mt_rand( 0, 64 );
+
+	if ( $gd_info['JIS-mapped Japanese Font Support'] ) {
+		$char = mb_convert_encoding( mb_substr( $string, $i, 1 ), 'SJIS', 'UTF-8' );
+	} else {
+		$char = mb_substr( $string, $i, 1 );
+	}
+
 	imagettftext(
 		$img,
 		mt_rand( $captcha_font_size * 0.8, $captcha_font_size * 1.2 ),
@@ -100,7 +116,7 @@ for ( $i = 0; $i < mb_strlen( $string ); $i++ ) {
 		$y,
 		imagecolorallocate( $img, $c, $c, $c ),
 		$string_fonts[mt_rand( 0, count( $string_fonts ) - 1 )],
-		mb_substr( mb_convert_encoding( $string, 'UTF-8' ), $i, 1, 'UTF-8' )
+		$char
 	);
 }
 
