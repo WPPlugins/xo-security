@@ -82,28 +82,36 @@ class XO_Security_Admin {
 			'id' => 'login-config',
 			'title' => __( 'Login', 'xo-security' ),
 			'content' =>
-				'<p>' . __( 'Make the settings for the login.', 'xo-security' ) . '</p>' .
+				'<p>' . __( 'Make login related settings.', 'xo-security' ) . '</p>' .
 				'<p>' . __( 'Number of trials restriction limits the number of times that you can try from the same IP address during a specified time. From was over a specified number of IP address you will not be able to log in.', 'xo-security' ) . '</p>' .
 				'<p>' . __( 'Login page, Change the name of the login page.', 'xo-security' ) . '</p>' .
 				'<p>' . __( 'Login alert, Send an e-mail when login.', 'xo-security' ) . '</p>' .
+				'<p>' . __( 'Login CAPTCHA, add CAPTCHA to the login page.', 'xo-security' ) . '</p>' .
 				'<p>' . __( 'Automatic deletion of login log automatically deletes the old log in the log of the previous period specified.', 'xo-security' ) . '</p>'
 		) );
 		$screen->add_help_tab( array(
-			'id' => 'xml-rpc',
+			'id' => 'comment-config',
+			'title' => __( 'Comment', 'xo-security' ),
+			'content' =>
+				'<p>' . __( 'Make comment related settings.', 'xo-security' ) . '</p>' .
+				'<p>' . __( 'Comment CAPTCHA, add CAPTCHA to the comment form.', 'xo-security' ) . '</p>'
+		) );
+		$screen->add_help_tab( array(
+			'id' => 'xml-rpc-config',
 			'title' => __( 'XML-RPC', 'xo-security' ),
 			'content' =>
 				'<p>' . __( 'Disable XML-RPC, XML-RPC functionality disabled. This setting does not disable XML-RPC pingback.', 'xo-security' ) . '</p>' .
 				'<p>' . __( 'Disabling pingback XML-RPC, XML-RPC pingback functionality disabled.', 'xo-security' ) . '</p>'
 		) );
 		$screen->add_help_tab( array(
-			'id' => 'rest-api',
+			'id' => 'rest-api-config',
 			'title' => __( 'REST API', 'xo-security' ),
 			'content' =>
 				'<p>' . __( 'Disable REST API, REST API functionality disabled.', 'xo-security' ) . '</p>' .
 				'<p>' . __( 'REST API URL prefix, Change the prefix for the REST API URL.', 'xo-security' ) . '</p>'
 		) );
 		$screen->add_help_tab( array(
-			'id' => 'secret',
+			'id' => 'secret-config',
 			'title' => __( 'Secret', 'xo-security' ),
 			'content' =>
 				'<p>' . __( 'Disabling author archives the author archive page does not appear. Avoid it this URL of the author archive page gets in a login name.', 'xo-security' ) . '</p>' .
@@ -251,6 +259,7 @@ jQuery(document).ready(function($) {
 		echo '<h2 class="nav-tab-wrapper">';
 		echo '<a href="?page=xo-security-settings&amp;tab=status-page" class="nav-tab ' . ( $active_tab == 'status-page' ? 'nav-tab-active' : '' ) . '">' . __( 'Status', 'xo-security' ) . '</a>';
 		echo '<a href="?page=xo-security-settings&amp;tab=login-page" class="nav-tab ' . ( $active_tab == 'login-page' ? 'nav-tab-active' : '' ) . '">' . __( 'Login', 'xo-security' ) . '</a>';
+		echo '<a href="?page=xo-security-settings&amp;tab=comment-page" class="nav-tab ' . ( $active_tab == 'comment-page' ? 'nav-tab-active' : '' ) . '">' . __( 'Comment', 'xo-security' ) . '</a>';
 		echo '<a href="?page=xo-security-settings&amp;tab=xmlrpc-page" class="nav-tab ' . ( $active_tab == 'xmlrpc-page' ? 'nav-tab-active' : '' ) . '">' . __( 'XML-RPC', 'xo-security' ) . '</a>';
 		echo '<a href="?page=xo-security-settings&amp;tab=restapi-page" class="nav-tab ' . ( $active_tab == 'restapi-page' ? 'nav-tab-active' : '' ) . '">' . __( 'REST API', 'xo-security' ) . '</a>';
 		echo '<a href="?page=xo-security-settings&amp;tab=secret-page" class="nav-tab ' . ( $active_tab == 'secret-page' ? 'nav-tab-active' : '' ) . '">' . __( 'Secret', 'xo-security' ) . '</a>';
@@ -264,6 +273,11 @@ jQuery(document).ready(function($) {
 			case 'login-page':
 				settings_fields( 'xo_security_login' );
 				do_settings_sections( 'xo_security_login' );
+				submit_button();
+				break;
+			case 'comment-page':
+				settings_fields( 'xo_security_comment' );
+				do_settings_sections( 'xo_security_comment' );
 				submit_button();
 				break;
 			case 'xmlrpc-page':
@@ -292,6 +306,7 @@ jQuery(document).ready(function($) {
 		$login_page = isset( $this->options['login_page'] ) ? $this->options['login_page'] : false;
 		$login_alert = isset( $this->options['login_alert'] ) ? $this->options['login_alert'] : false;
 		$login_captcha = isset( $this->options['login_captcha'] ) ? ( $this->options['login_captcha'] != '' ) : false;
+		$comment_captcha = isset( $this->options['comment_captcha'] ) ? ( $this->options['comment_captcha'] != '' ) : false;
 		$xmlrpc = isset( $this->options['xmlrpc'] ) ? $this->options['xmlrpc'] : false;
 		$pingback = isset( $this->options['pingback'] ) ? $this->options['pingback'] : false;
 		$rest = isset( $this->options['rest'] ) ? $this->options['rest'] : false;
@@ -330,14 +345,19 @@ jQuery(document).ready(function($) {
 					<td class="status-description"><?php _e( 'Send a mail when you log in.', 'xo-security' ); ?></td>
 				</tr>
 				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo ( ( defined( 'XO_SECURITY_LANGUAGE_WHITE_LIST' ) && XO_SECURITY_LANGUAGE_WHITE_LIST !== '' ) ? 'check-on' : 'check-off' ); ?>"></span></th>
+					<td class="status-title"><?php _e( 'Login language Restrictions', 'xo-security' ); ?></td>
+					<td class="status-description"><?php _e( 'Limit the languages that can be logged in.', 'xo-security' ); ?></td>
+				</tr>
+				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo ( $login_captcha ? 'check-on' : 'check-off' ); ?>"></span></th>
 					<td class="status-title"><?php _e( 'Login CAPTCHA', 'xo-security' ); ?></td>
 					<td class="status-description"><?php _e( 'Add CAPTCHA to the login page.', 'xo-security' ); ?></td>
 				</tr>
 				<tr>
-					<th scope="row" class="status-check"><span class="<?php echo ( ( defined( 'XO_SECURITY_LANGUAGE_WHITE_LIST' ) && XO_SECURITY_LANGUAGE_WHITE_LIST !== '' ) ? 'check-on' : 'check-off' ); ?>"></span></th>
-					<td class="status-title"><?php _e( 'Login language Restrictions', 'xo-security' ); ?></td>
-					<td class="status-description"><?php _e( 'Limit the languages that can be logged in.', 'xo-security' ); ?></td>
+					<th scope="row" class="status-check"><span class="<?php echo ( $comment_captcha ? 'check-on' : 'check-off' ); ?>"></span></th>
+					<td class="status-title"><?php _e( 'Comment CAPTCHA', 'xo-security' ); ?></td>
+					<td class="status-description"><?php _e( 'Add CAPTCHA to the comment form.', 'xo-security' ); ?></td>
 				</tr>
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo ( $xmlrpc ? 'check-on' : 'check-off' ); ?>"></span></th>
@@ -389,6 +409,10 @@ jQuery(document).ready(function($) {
 		add_settings_field( 'login_captcha', __( 'Login CAPTCHA', 'xo-security' ), array( $this, 'option_page_field_login_captcha' ), 'xo_security_login', 'xo_security_login_section' );
 		add_settings_field( 'login_languages', __( 'Login language Restrictions', 'xo-security' ), array( $this, 'option_page_field_login_languages' ), 'xo_security_login', 'xo_security_login_section' );
 		add_settings_field( 'auto_truncate', __( 'Automatic removal of log', 'xo-security' ), array( $this, 'option_page_field_auto_truncate' ), 'xo_security_login', 'xo_security_login_section' );
+
+		register_setting( 'xo_security_comment', 'xo_security_options', array( $this, 'comment_sanitize' ) );
+		add_settings_section( 'xo_security_comment_section', '', '__return_false', 'xo_security_comment' );
+		add_settings_field( 'comment_captcha', __( 'Comment CAPTCHA', 'xo-security' ), array( $this, 'option_page_field_comment_captcha' ), 'xo_security_comment', 'xo_security_comment_section' );
 
 		register_setting( 'xo_security_xmlrpc', 'xo_security_options', array( $this, 'xmlrpc_sanitize' ) );
 		add_settings_section( 'xo_security_xmlrpc_section', '', '__return_false', 'xo_security_xmlrpc' );
@@ -448,6 +472,15 @@ jQuery(document).ready(function($) {
 		echo '<option value=""' . ($login_captcha == '' ? ' selected' : '') . '>' . __( 'Disabled', 'xo-security' ) . '</option>';
 		echo '<option value="en"' . ($login_captcha == 'en' ? ' selected' : '') . '>' . __( 'Alphanumeric', 'xo-security' ) . '</option>';
 		echo '<option value="jp"' . ($login_captcha == 'jp' ? ' selected' : '') . '>' . __( 'Hiragana (Japanese)', 'xo-security' ) . '</option>';
+		echo '</select>';
+	}
+
+	function option_page_field_comment_captcha() {
+		$comment_captcha = isset( $this->options['comment_captcha'] ) ? $this->options['comment_captcha'] : '';
+		echo '<select id="field_comment_captcha" name="xo_security_options[comment_captcha]">';
+		echo '<option value=""' . ($comment_captcha == '' ? ' selected' : '') . '>' . __( 'Disabled', 'xo-security' ) . '</option>';
+		echo '<option value="en"' . ($comment_captcha == 'en' ? ' selected' : '') . '>' . __( 'Alphanumeric', 'xo-security' ) . '</option>';
+		echo '<option value="jp"' . ($comment_captcha == 'jp' ? ' selected' : '') . '>' . __( 'Hiragana (Japanese)', 'xo-security' ) . '</option>';
 		echo '</select>';
 	}
 
@@ -617,6 +650,19 @@ jQuery(document).ready(function($) {
 		$output['login_alert_admin_only'] = isset( $input['login_alert_admin_only'] ) ? $input['login_alert_admin_only'] : false;
 		$output['login_captcha'] = $input['login_captcha'];
 		$output['auto_truncate'] = $input['auto_truncate'];
+
+		return $output;
+	}
+
+	function comment_sanitize( $input ) {
+		global $option_page;
+		
+		if ( $option_page !== 'xo_security_comment' )
+			return $input;
+		
+		$output = get_option( 'xo_security_options' );
+
+		$output['comment_captcha'] = $input['comment_captcha'];
 
 		return $output;
 	}

@@ -1,9 +1,9 @@
 === XO Security ===
 Contributors: ishitaka
-Tags: security, login, pingback, xmlrpc, admin, json, rest, nginx
+Tags: security, login, pingback, xmlrpc, captcha, rest, nginx
 Requires at least: 4.6
-Tested up to: 4.8
-Stable tag: 1.8.2
+Tested up to: 4.9
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -11,7 +11,7 @@ XO Security is a plugin to enhance login related security.
 
 == Description ==
 
-Enhanced security features such as record login log, change login page URL, limit login attempts, disable XML-RPC pingback, disable REST API.  
+XO Security is a plugin to enhance login related security.
 This plugin does not write to .htaccess files. Nginx also works.
 
 = Functions =
@@ -20,7 +20,8 @@ This plugin does not write to .htaccess files. Nginx also works.
 * Limit login attempts.
 * Login Alert.
 * Login CAPTCHA.
-* Change login page URL.
+* Comment form CAPTCHA.
+* Change login page URL (WordPress multisite subdomain type is not supported).
 * Block access to wp-admin.
 * Disable XML-RPC.
 * Disable XML-RPC Pingback.
@@ -29,6 +30,8 @@ This plugin does not write to .htaccess files. Nginx also works.
 * Disable author archive page.
 * Remove comment author class of comments list.
 * WordPress multisite support.
+
+The CAPTCHA feature requires mbstring and a GD library.
 
 == Installation ==
 
@@ -44,14 +47,22 @@ This plugin does not write to .htaccess files. Nginx also works.
 
 == Frequently Asked Questions ==
 
-= Login page cannot be displayed. =
+= Login page is not displayed. =
 
 Please initialize the settings.
 
 * In wp_options table, the value of the option_name field (column) is to remove the record of "xo_security_options".
 * If you have set the login page, please delete the file.
 
+= The CAPTCHA is not displayed. =
+
+Please install mbstring and GD library.
+
 == Changelog ==
+
+= 1.9.0 =
+
+* Added CAPTCHA to the comment form.
 
 = 1.8.2 =
 

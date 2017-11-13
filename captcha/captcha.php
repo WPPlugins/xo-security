@@ -1,7 +1,11 @@
 <?php
+/**
+ * CAPTCHA image
+ * @copyright 2017 ishitaka
+ * @author ishitaka
+ */
 
-if ( ! session_id() )
-	session_start();
+session_start();
 
 // 画像の幅
 $captcha_image_width = 100;
@@ -9,6 +13,9 @@ $captcha_image_width = 100;
 $captcha_image_height = 36;
 // 文字数
 $captcha_string_length = 4;
+
+// Prefix
+$prefix = isset( $_GET['prefix'] ) && preg_match( '/^[a-zA-Z0-9]{1,20}$/ ',$_GET['prefix'] ) ? $_GET['prefix'] : 'default';
 
 // 文字モード（'en' または 'jp'）
 $char_mode = isset( $_GET['char_mode'] ) ? $_GET['char_mode'] : 'en';
@@ -31,7 +38,7 @@ $string_fonts = array(
 );
 
 // ダミー文字列テーブル
-$dummy_string_table = '＃＆＊○◎△▽☆';
+$dummy_string_table = '＃＊○◎△▽☆';
 
 if ( $char_mode === 'jp' ) {
 	// 文字列テーブル
@@ -62,7 +69,7 @@ for( $i = 0; $i < $captcha_string_length; $i++ ) {
 }
 
 // 画像表示した文字列(正解)をセッション変数に入れる
-$_SESSION['xo_security_captcha'] = $string;
+$_SESSION["xo_security_captcha_$prefix"] = $string;
 
 // 画像サイズを指定して、画像オブジェクトを生成
 $img = imagecreate( $captcha_image_width, $captcha_image_height );

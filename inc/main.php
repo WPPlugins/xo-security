@@ -97,15 +97,30 @@ class XO_Security {
 			add_filter( 'rest_url_prefix', array( $this, 'rest_url_prefix' ) );
 		}
 
-		if ( isset( $this->options['login_captcha'] ) && ( $this->options['login_captcha'] != '' ) ) {
-			add_action( 'wp_loaded', array( $this, 'session_start' ) );
+		$login_captcha = isset( $this->options['login_captcha'] ) ? $this->options['login_captcha'] : '';
+		$comment_captcha = isset( $this->options['comment_captcha'] ) ? $this->options['comment_captcha'] : '';
+		
+		if ( $login_captcha != '' || $comment_captcha != '' ) {
+			$this->session_start();
+		}
+
+		if ( $login_captcha != '' ) {
 			add_filter( 'login_form', array( $this, 'login_form' ) );
 			add_filter( 'wp_authenticate_user', array( $this, 'authenticate_user_by_captcha' ), 9, 1 );
 		}
+
+		if ( $comment_captcha != '' ) {
+			if ( ! is_user_logged_in() ) {
+				add_action( 'comment_form_after_fields', array( $this,  'comment_form_fields' ), 1 );
+				add_action( 'comment_form_logged_in_after', array( $this,  'comment_form_fields' ), 1 );
+				add_action( 'comment_form', array( $this,  'comment_form' ) );
+				add_filter( 'preprocess_comment', array( $this, 'preprocess_comment' ) );
+			}
+		}
 	}
 
-	function session_start() {
-		if( ! isset( $_SESSION ) ) {
+	private function session_start() {
+		if ( session_id() == '' ) {
 			if ( ! defined( 'XMLRPC_REQUEST' ) ) {
 				if ( version_compare( PHP_VERSION, '5.2.0' ) >= 0 )
 					@ini_set( 'session.cookie_httponly', 1 );
@@ -188,12 +203,10 @@ class XO_Security {
 
 	public function authenticate_user_by_captcha( $user ) {
 		if ( ! is_wp_error( $user ) ) {
-			//if ( ! session_id() )
-			//	session_start();
-			if ( ! empty( $_SESSION['xo_security_captcha'] ) ) {
+			if ( ! empty( $_SESSION['xo_security_captcha_login'] ) ) {
 				if ( ! empty( $_POST['xo_security_captcha'] ) ) {
-					$captcha = $_SESSION['xo_security_captcha'];
-					$_SESSION['xo_security_captcha'] = '';
+					$captcha = $_SESSION['xo_security_captcha_login'];
+					$_SESSION['xo_security_captcha_login'] = '';
 					$input = $_POST['xo_security_captcha'];
 					if ( $captcha != $input ) {
 						$user = new WP_Error( 'captcha_login', __( 'The CAPTCHA code is wrong.', 'xo-security' ) );
@@ -500,10 +513,48 @@ class XO_Security {
 
 	function login_form( ) {
 		$char_mode = isset( $this->options['login_captcha'] ) ? $this->options['login_captcha'] : 'en';
-		echo '<p><img id="xo-security-captcha" src="'. XO_SECURITY_URL . '/captcha/captcha.php?char_mode=' . $char_mode . '" alt="CAPTCHA"></p>';
+		echo '<p><img id="xo-security-captcha" src="'. XO_SECURITY_URL . '/captcha/captcha.php?prefix=login&char_mode=' . $char_mode . '" alt="CAPTCHA"></p>';
 		echo '<p>';
 		echo '<label for="xo_security_captcha">' . esc_html__( 'CAPTCHA Code', 'xo-security' ) . '</label><br />';
 		echo '<input type="text" name="xo_security_captcha" id="xo_security_captcha" class="input" value="" size="10" aria-required="true" />';
 		echo '</p>' . "\n";
+	}
+
+	function display_comment_form_captcah() {
+		$char_mode = isset( $this->options['comment_captcha'] ) ? $this->options['comment_captcha'] : 'en';
+		echo '<p><img id="xo-security-captcha" src="'. XO_SECURITY_URL . '/captcha/captcha.php?prefix=comment&char_mode=' . $char_mode . '" alt="CAPTCHA"></p>';
+		echo '<p class="comment-form-captcha">';
+		echo '<label for="xo_security_captcha">' . esc_html__( 'CAPTCHA Code', 'xo-security' ) . '</label>';
+		echo '<input type="text" name="xo_security_captcha" id="xo_security_captcha" value="" size="10" aria-required="true" />';
+		echo '</p>' . "\n";
+	}
+
+	function comment_form_fields() {
+		remove_action( 'comment_form', array( $this, 'comment_form' ) );
+		echo $this->display_comment_form_captcah();
+	}
+
+	function comment_form() {
+		echo $this->display_comment_form_captcah();
+	}
+
+	function preprocess_comment( $comment ) {
+		if ( isset($_POST['action']) && $_POST['action'] == 'replyto-comment' &&
+			( check_ajax_referer( 'replyto-comment', '_ajax_nonce', false ) || check_ajax_referer( 'replyto-comment', '_ajax_nonce-replyto-comment', false ) )
+		) {
+			return $comment;
+		}
+		if ( $comment['comment_type'] != '' && $comment['comment_type'] != 'comment' ) {
+			return $comment;
+		}
+		if ( ! empty( $_SESSION['xo_security_captcha_comment'] ) && ! empty( $_POST['xo_security_captcha'] ) ) {
+			$captcha = $_SESSION['xo_security_captcha_comment'];
+			$input = $_POST['xo_security_captcha'];
+			if ( $captcha == $input ) {
+				$_SESSION['xo_security_captcha_comment'] = '';
+				return $comment;
+			}
+		}
+		wp_die( __( '<strong>ERROR</strong>: Invalid CAPTCHA code.', 'xo-security' ), __( 'Error', 'xo-security' ), array( 'back_link' => true ) );
 	}
 }
