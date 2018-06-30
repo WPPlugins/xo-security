@@ -1,20 +1,27 @@
 <?php
 
 class XO_Security {
-	private $loginlog_table;
-	private $options;
+	public $options, $loginlog_table;
 
+	/**
+	 * Construction.
+	 */
 	function __construct() {
 		global $wpdb;
 
 		$this->loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
 		$this->options = get_option( 'xo_security_options' );
 
+		if ( is_admin() ) {
+			require_once( plugin_dir_path( __FILE__ ) . 'admin.php' );
+			new XO_Security_Admin( $this );
+		}
+
 		add_action( 'plugins_loaded', array( $this, 'setup' ), 99999 );
 	}
 
 	/**
-	 * テーブルを作成します。プラグインを有効にしたときに実行されます。
+	 * Plugin activation.
 	 */
 	public static function activation() {
 		global $wpdb;
@@ -38,7 +45,7 @@ class XO_Security {
 	}
 
 	/**
-	 * テーブルおよびオプション設定を削除します。プラグインを削除したときに実行されます。
+	 * Plugin deactivation.
 	 */
 	public static function uninstall() {
 		global $wpdb;
@@ -99,7 +106,7 @@ class XO_Security {
 
 		$login_captcha = isset( $this->options['login_captcha'] ) ? $this->options['login_captcha'] : '';
 		$comment_captcha = isset( $this->options['comment_captcha'] ) ? $this->options['comment_captcha'] : '';
-		
+
 		if ( $login_captcha != '' || $comment_captcha != '' ) {
 			$this->session_start();
 		}
@@ -117,30 +124,52 @@ class XO_Security {
 				add_filter( 'preprocess_comment', array( $this, 'preprocess_comment' ) );
 			}
 		}
+
+		if ( isset( $this->options['email_login'] ) && $this->options['email_login'] ) {
+			remove_filter( 'authenticate', 'wp_authenticate_email_password', 20 );
+			add_filter( 'login_form_defaults', array( $this, 'login_form_defaults' ) );
+			add_filter( 'gettext', array( $this, 'gettext_login' ), 20, 3 );
+		}
 	}
 
 	private function session_start() {
 		if ( session_id() == '' ) {
 			if ( ! defined( 'XMLRPC_REQUEST' ) ) {
-				if ( version_compare( PHP_VERSION, '5.2.0' ) >= 0 )
+				if ( version_compare( PHP_VERSION, '5.2.0' ) >= 0 ) {
 					@ini_set( 'session.cookie_httponly', 1 );
+				}
 				session_cache_limiter( 'private, must-revalidate' );
 				session_start();
 			}
 		}
 	}
 
-	public function rest_pre_dispatch( $response, $handler, $request ) {
-		//if ( is_user_logged_in() )
-		//	return $response;
+	public function login_form_defaults( $defaults ) {
+		$defaults['label_username'] = __( 'Username' );
+		return $defaults;
+	}
 
+	public function gettext_login( $translated_text, $text, $domain ) {
+		if ( 'wp-login.php' === $GLOBALS['pagenow'] ) {
+			if ( $domain == 'default' && $text === 'Username or Email Address' ) {
+				$translated_text = __( 'Username' );
+			}
+		}
+		return $translated_text;
+	}
+
+	public function rest_pre_dispatch( $response, $handler, $request ) {
+		if ( is_user_logged_in() ) {
+			return $response;
+		}
 		$s = isset( $this->options['rest_exclude'] ) ? $this->options['rest_exclude'] : '';
 		if ( $s !== '' ) {
 			$route = $request->get_route();
 			$exclude_names = explode( ',', $s );
 			foreach ( $exclude_names as $exclude_name ) {
-				if ( strpos( $route, $exclude_name . '/' ) === 1 )
+				if ( strpos( $route, $exclude_name . '/' ) === 1 ) {
 					return $response;
+				}
 			}
 		}
 
@@ -152,8 +181,9 @@ class XO_Security {
 
 	public function disable_rest() {
 		remove_action( 'xmlrpc_rsd_apis', 'rest_output_rsd' );
-		if ( has_action( 'wp_head', 'rest_output_link_wp_head' ) )
+		if ( has_action( 'wp_head', 'rest_output_link_wp_head' ) ) {
 			remove_action( 'wp_head', 'rest_output_link_wp_head', 10 );
+		}
 		remove_action( 'template_redirect', 'rest_output_link_header', 11, 0 );
 
 		// REST API 1.x
@@ -227,7 +257,7 @@ class XO_Security {
 			if ( $blocked_tarpit > 0 ) {
 				sleep( $blocked_tarpit );
 			}
-			return __( 'We restrict the login right now.', 'xo-security' );
+			return __( '<strong>ERROR</strong>: We restrict the login right now.', 'xo-security' );
 		}
 
 		$err_codes = $errors->get_error_codes();
@@ -235,8 +265,8 @@ class XO_Security {
 			return $error;
 		}
 
-		if ( isset( $this->options['invalidate_detail_login_message'] ) && $this->options['invalidate_detail_login_message'] )
-			return __( 'Username or password is incorrect', 'xo-security' );
+		if ( isset( $this->options['error_login_message'] ) && $this->options['error_login_message'] )
+			return __( '<strong>ERROR</strong>: Username or password is incorrect.', 'xo-security' );
 
 		return $error;
 	}
@@ -301,7 +331,10 @@ class XO_Security {
 	}
 
 	function xmlrpc_login_error_message( $error, $user ) {
-		return new IXR_Error( 404, __( 'Unable to login.', 'xo-security' ) );
+		if ( isset( $this->options['error_login_message'] ) && $this->options['error_login_message'] ) {
+			return new IXR_Error( 404, __( 'Unable to login.', 'xo-security' ) );
+		}
+		return $error;
 	}
 
 	function login_failure_shake( $error_codes ) {
@@ -342,7 +375,9 @@ class XO_Security {
 		return $headers;
 	}
 
-	// クライアントの IP アドレスを取得します。
+	/**
+	 * Get the IP address of the client.
+	 */
 	private function get_ipaddress() {
 		$ip = null;
 		if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
@@ -356,13 +391,17 @@ class XO_Security {
 		return $ip;
 	}
 
-	// USER AGENT を取得します。
+	/**
+	 * Get USER AGENT.
+	 */
 	private function get_user_agent() {
 		$user_agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : '';
 		return substr( esc_html( $user_agent ), 0, 254 );
 	}
 
-	// ブラウザのメイン言語を取得します。
+	/**
+	 * Get the browser's main language.
+	 */
 	private function get_language() {
 		$result = null;
 		if ( isset ( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ) {
@@ -425,7 +464,7 @@ class XO_Security {
 			'failed_password' => null
 		) );
 
-		// 古いログインログの自動削除
+		// Automatic deletion of old login log.
 		$truncate_date = isset( $this->options['auto_truncate'] ) ? intval( $this->options['auto_truncate'] ) : 0;
 		if ( $truncate_date > 0 ) {
 			$wpdb->query( $wpdb->prepare( "DELETE FROM {$this->loginlog_table} WHERE `login_time` <= DATE_SUB(NOW(), INTERVAL %d day)", $truncate_date ) );

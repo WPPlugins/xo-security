@@ -1,19 +1,17 @@
 <?php
 
-require_once( XO_SECURITY_DIR . 'inc/class-log-list-table.php' );
+require_once( plugin_dir_path( __FILE__ ) . 'class-log-list-table.php' );
 
 class XO_Security_Admin {
+	private $parent;
 	private $list_table;
-	private $loginlog_table;
-	private $options;
 	private $loginfile_content = "<?php require_once './wp-login.php'; ?>";
 
-	function __construct() {
-		global $wpdb;
-
-		$this->loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
-		$this->options = get_option( 'xo_security_options' );
-
+	/**
+	 * Construction.
+	 */
+	function __construct( $parent ) {
+		$this->parent = $parent;
 		add_action( 'plugins_loaded', array( $this, 'setup' ), 99999 );
 	}
 
@@ -33,7 +31,9 @@ class XO_Security_Admin {
 		wp_enqueue_style( 'xo-security-admin', XO_SECURITY_URL . '/css/admin.css', false, XO_SECURITY_VERSION );
 	}
 
-	// 管理画面メニューを追加します。
+	/**
+	 * Admin screen Add menu.
+	 */
 	function add_admin_menu() {
 		$login_log_page = add_submenu_page( 'profile.php', __( 'Login log', 'xo-security' ), __( 'Login log', 'xo-security' ), 'level_2', 'xo-security-login-log', array( $this, 'login_log_page' ) );
 		add_action( "load-{$login_log_page}", array( $this, 'add_login_log_page_tabs' ) );
@@ -50,12 +50,12 @@ class XO_Security_Admin {
 		wp_enqueue_style( 'jquery-chosen', XO_SECURITY_URL . "/css/chosen{$min}.css", false, '1.7.0' );
 	}
 
-	// ログインログ ページにタブを追加します。
+	/**
+	 * Add a tab to the login log page.
+	 */
 	function add_login_log_page_tabs() {
-		// オプション タブ
 		add_screen_option( 'per_page', array( 'label' => __( 'Number of items per page:', 'xo-security' ), 'default' => 100, 'option' => 'login_log_per_page' ) );
 
-		// ヘルプ タブ
 		$screen = get_current_screen();
 		$screen->add_help_tab( array(
 			'id' => 'loginlogs-help',
@@ -68,7 +68,9 @@ class XO_Security_Admin {
 		$this->list_table = new XO_Login_Log_List_Table();
 	}
 
-	// 設定画面にタブを追加します。
+	/**
+	 * Add a tab to the setting page.
+	 */
 	function add_settings_page_tabs() {
 		$screen = get_current_screen();
 		$screen->add_help_tab( array(
@@ -119,7 +121,9 @@ class XO_Security_Admin {
 		) );
 	}
 
-	// ログインログ ページのオプション設定時の処理です。
+	/**
+	 * Processing when setting options on the login log page.
+	 */
 	function set_screen_option( $status, $option, $value ) {
 		if ( 'login_log_per_page' == $option ) {
 			$new_value = (int) $value;
@@ -130,7 +134,9 @@ class XO_Security_Admin {
 		}
 	}
 
-	// ログインログ ページを表示します。
+	/**
+	 * Display the login log page.
+	 */
 	function login_log_page() {
 		$this->list_table->prepare_items();
 	?>
@@ -145,7 +151,9 @@ class XO_Security_Admin {
 	<?php
 	}
 
-	// セキュリティ設定ページ用のスクリプトを追加します。
+	/**
+	 * Add a script for the security settings page.
+	 */
 	function options_page_add_js() {
 ?>
 <script type="text/javascript">
@@ -242,14 +250,16 @@ jQuery(document).ready(function($) {
 			'rest_name' => '',
 			'author_archive' => false,
 			'comment_author_class' => false,
+			'error_login_message' => false,
+			'email_login' => false,
 		);
 		return $default_options;
 	}
 
 	function option_page() {
-		$this->options = get_option( 'xo_security_options' );
-		if ( $this->options === false ) {
-			$this->options = $this->get_default_options();
+		$this->parent->options = get_option( 'xo_security_options' );
+		if ( $this->parent->options === false ) {
+			$this->parent->options = $this->get_default_options();
 		}
 
 		$active_tab = isset( $_GET['tab'] ) ? $_GET['tab'] : 'status-page';
@@ -302,17 +312,19 @@ jQuery(document).ready(function($) {
 	}
 
 	function status_page() {
-		$interval = isset( $this->options['interval'] ) ? $this->options['interval'] : '0';
-		$login_page = isset( $this->options['login_page'] ) ? $this->options['login_page'] : false;
-		$login_alert = isset( $this->options['login_alert'] ) ? $this->options['login_alert'] : false;
-		$login_captcha = isset( $this->options['login_captcha'] ) ? ( $this->options['login_captcha'] != '' ) : false;
-		$comment_captcha = isset( $this->options['comment_captcha'] ) ? ( $this->options['comment_captcha'] != '' ) : false;
-		$xmlrpc = isset( $this->options['xmlrpc'] ) ? $this->options['xmlrpc'] : false;
-		$pingback = isset( $this->options['pingback'] ) ? $this->options['pingback'] : false;
-		$rest = isset( $this->options['rest'] ) ? $this->options['rest'] : false;
-		$rest_rename = isset( $this->options['rest_rename'] ) ? $this->options['rest_rename'] : false;
-		$author_archive = isset( $this->options['author_archive'] ) ? $this->options['author_archive'] : false;
-		$comment_author_class = isset( $this->options['comment_author_class'] ) ? $this->options['comment_author_class'] : false;
+		$interval = isset( $this->parent->options['interval'] ) ? $this->parent->options['interval'] : '0';
+		$login_page = isset( $this->parent->options['login_page'] ) ? $this->parent->options['login_page'] : false;
+		$login_alert = isset( $this->parent->options['login_alert'] ) ? $this->parent->options['login_alert'] : false;
+		$error_login_message = isset( $this->parent->options['error_login_message'] ) ? $this->parent->options['error_login_message'] : false;
+		$email_login = isset( $this->parent->options['email_login'] ) ? $this->parent->options['email_login'] : false;
+		$login_captcha = isset( $this->parent->options['login_captcha'] ) ? ( $this->parent->options['login_captcha'] != '' ) : false;
+		$comment_captcha = isset( $this->parent->options['comment_captcha'] ) ? ( $this->parent->options['comment_captcha'] != '' ) : false;
+		$xmlrpc = isset( $this->parent->options['xmlrpc'] ) ? $this->parent->options['xmlrpc'] : false;
+		$pingback = isset( $this->parent->options['pingback'] ) ? $this->parent->options['pingback'] : false;
+		$rest = isset( $this->parent->options['rest'] ) ? $this->parent->options['rest'] : false;
+		$rest_rename = isset( $this->parent->options['rest_rename'] ) ? $this->parent->options['rest_rename'] : false;
+		$author_archive = isset( $this->parent->options['author_archive'] ) ? $this->parent->options['author_archive'] : false;
+		$comment_author_class = isset( $this->parent->options['comment_author_class'] ) ? $this->parent->options['comment_author_class'] : false;
 		?>
 		<h3 class="label"><?php _e( 'Setting status', 'xo-security' ); ?></h3>
 		<table class="xo-security-form-table">
@@ -343,6 +355,16 @@ jQuery(document).ready(function($) {
 					<th scope="row" class="status-check"><span class="<?php echo ( $login_alert ? 'check-on' : 'check-off' ); ?>"></span></th>
 					<td class="status-title"><?php _e( 'Login Alert', 'xo-security' ); ?></td>
 					<td class="status-description"><?php _e( 'Send a mail when you log in.', 'xo-security' ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo ( $error_login_message ? 'check-on' : 'check-off' ); ?>"></span></th>
+					<td class="status-title"><?php _e( 'Change login error message', 'xo-security' ); ?></td>
+					<td class="status-description"><?php _e( 'Change login error message generically.', 'xo-security' ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo ( $email_login ? 'check-on' : 'check-off' ); ?>"></span></th>
+					<td class="status-title"><?php _e( 'Disable login by mail address', 'xo-security' ); ?></td>
+					<td class="status-description"><?php _e( 'Disable login by mail address.', 'xo-security' ); ?></td>
 				</tr>
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo ( ( defined( 'XO_SECURITY_LANGUAGE_WHITE_LIST' ) && XO_SECURITY_LANGUAGE_WHITE_LIST !== '' ) ? 'check-on' : 'check-off' ); ?>"></span></th>
@@ -406,8 +428,10 @@ jQuery(document).ready(function($) {
 		add_settings_field( 'failed_tarpit', __( 'Failure time delay', 'xo-security' ), array( $this, 'option_page_field_failed_tarpit' ), 'xo_security_login', 'xo_security_login_section' );
 		add_settings_field( 'login_page', __( 'Modify login page', 'xo-security' ), array( $this, 'option_page_field_login_page' ), 'xo_security_login', 'xo_security_login_section' );
 		add_settings_field( 'login_alert', __( 'Login Alert', 'xo-security' ), array( $this, 'option_page_field_login_alert' ), 'xo_security_login', 'xo_security_login_section' );
-		add_settings_field( 'login_captcha', __( 'Login CAPTCHA', 'xo-security' ), array( $this, 'option_page_field_login_captcha' ), 'xo_security_login', 'xo_security_login_section' );
+		add_settings_field( 'error_login_message', __( 'Change login error message', 'xo-security' ), array( $this, 'option_page_field_error_login_message' ), 'xo_security_login', 'xo_security_login_section' );
+		add_settings_field( 'email_login', __( 'Disable login by mail address', 'xo-security' ), array( $this, 'option_page_field_email_login' ), 'xo_security_login', 'xo_security_login_section' );
 		add_settings_field( 'login_languages', __( 'Login language Restrictions', 'xo-security' ), array( $this, 'option_page_field_login_languages' ), 'xo_security_login', 'xo_security_login_section' );
+		add_settings_field( 'login_captcha', __( 'Login CAPTCHA', 'xo-security' ), array( $this, 'option_page_field_login_captcha' ), 'xo_security_login', 'xo_security_login_section' );
 		add_settings_field( 'auto_truncate', __( 'Automatic removal of log', 'xo-security' ), array( $this, 'option_page_field_auto_truncate' ), 'xo_security_login', 'xo_security_login_section' );
 
 		register_setting( 'xo_security_comment', 'xo_security_options', array( $this, 'comment_sanitize' ) );
@@ -431,7 +455,7 @@ jQuery(document).ready(function($) {
 	}
 
 	function option_page_field_limit_count() {
-		$interval = isset( $this->options['interval'] ) ? $this->options['interval'] : '0';
+		$interval = isset( $this->parent->options['interval'] ) ? $this->parent->options['interval'] : '0';
 		echo '<select id="field_interval" name="xo_security_options[interval]">';
 		echo '<option value="0"' . ($interval == '0' ? ' selected' : '') . '>' . __( 'No limit', 'xo-security' ) . '</option>';
 		echo '<option value="1"' . ($interval == '1' ? ' selected' : '') . '>' . __( 'During the one-hour', 'xo-security' ) . '</option>';
@@ -440,34 +464,44 @@ jQuery(document).ready(function($) {
 		echo '<option value="48"' . ($interval == '48' ? ' selected' : '') . '>' . __( 'During the 48-hour', 'xo-security' ) . '</option>';
 		echo '</select>';
 
-		$limit_count = isset( $this->options['limit_count'] ) ? $this->options['limit_count'] : '4';
+		$limit_count = isset( $this->parent->options['limit_count'] ) ? $this->parent->options['limit_count'] : '4';
 		echo '<p><input id="field_limit_count" name="xo_security_options[limit_count]" type="number" value="' . $limit_count . '" class="small-text" /> ' . __( 'times permission', 'xo-security' ) . '</p>';
 	}
 
 	function option_page_field_blocked_tarpit() {
-		$blocked_tarpit = isset( $this->options['blocked_tarpit'] ) ? $this->options['blocked_tarpit'] : '30';
+		$blocked_tarpit = isset( $this->parent->options['blocked_tarpit'] ) ? $this->parent->options['blocked_tarpit'] : '30';
 		echo '<p><input id="field_blocked_tarpit" name="xo_security_options[blocked_tarpit]" type="number" value="' . $blocked_tarpit . '" class="small-text" /> ' . __( 'sec (0-120)', 'xo-security' ) . '</p>';
 	}
 
 	function option_page_field_failed_tarpit() {
-		$failed_tarpit = isset( $this->options['failed_tarpit'] ) ? $this->options['failed_tarpit'] : '3';
+		$failed_tarpit = isset( $this->parent->options['failed_tarpit'] ) ? $this->parent->options['failed_tarpit'] : '3';
 		echo '<p><input id="field_failed_tarpit" name="xo_security_options[failed_tarpit]" type="number" value="' . $failed_tarpit . '" class="small-text" /> ' . __( 'sec (0-10)', 'xo-security' ) . '</p>';
 	}
 
 	function option_page_field_login_alert() {
-		$login_alert = isset( $this->options['login_alert'] ) ? $this->options['login_alert'] : false;
-		$login_alert_admin_only = isset( $this->options['login_alert_admin_only'] ) ? $this->options['login_alert_admin_only'] : false;
+		$login_alert = isset( $this->parent->options['login_alert'] ) ? $this->parent->options['login_alert'] : false;
+		$login_alert_admin_only = isset( $this->parent->options['login_alert_admin_only'] ) ? $this->parent->options['login_alert_admin_only'] : false;
 		echo '<label for="field_login_alert"><input id="field_login_alert" name="xo_security_options[login_alert]" type="checkbox" value="1" class="code" ' . checked( 1, $login_alert, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
-		$subject = isset( $this->options['login_alert_subject'] ) ? $this->options['login_alert_subject'] : __( 'Login at %SITENAME% site', 'xo-security' );
+		$subject = isset( $this->parent->options['login_alert_subject'] ) ? $this->parent->options['login_alert_subject'] : __( 'Login at %SITENAME% site', 'xo-security' );
 		echo '<p><label for="field_login_alert_subject">'.__( 'Subject:', 'xo-security' ).'</label><br /><input id="field_login_alert_subject" name="xo_security_options[login_alert_subject]" type="text" value="' . $subject . '" class="regular-text" style="display: inline;" maxlength="100" /></p>';
-		$body = isset( $this->options['login_alert_body'] ) ? $this->options['login_alert_body'] : __( '%USERNAME% logged in at %DATE% %TIME%', 'xo-security' );
+		$body = isset( $this->parent->options['login_alert_body'] ) ? $this->parent->options['login_alert_body'] : __( '%USERNAME% logged in at %DATE% %TIME%', 'xo-security' );
 		echo '<p><label for="field_login_alert_body">'.__( 'Body:', 'xo-security' ).'</label><br /><textarea id="field_login_alert_body" name="xo_security_options[login_alert_body]" class="large-text code" rows="3" col="50" />' . $body . '</textarea></p>';
 		echo '<p>' . __( 'In the Subject and Body, the following variables can be used: %SITENAME%, %USERNAME%, %DATE%, %TIME%, %IPADDRESS%, %USERAGENT%', 'xo-security' ) . '</p>';
 		echo '<p><label for="field_login_alert_admin_only"><input id="field_login_alert_admin_only" name="xo_security_options[login_alert_admin_only]" type="checkbox" value="1" class="code" ' . checked( 1, $login_alert_admin_only, false ) . ' /> ' . __( 'Administrators only', 'xo-security' ) . '</label></p>';
 	}
 
+	function option_page_field_error_login_message() {
+		$error_login_message = isset( $this->parent->options['error_login_message'] ) ? $this->parent->options['error_login_message'] : false;
+		echo '<label for="field_error_login_message"><input id="field_error_login_message" name="xo_security_options[error_login_message]" type="checkbox" value="1" class="code" ' . checked( 1, $error_login_message, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
+	}
+
+	function option_page_field_email_login() {
+		$email_login = isset( $this->parent->options['email_login'] ) ? $this->parent->options['email_login'] : false;
+		echo '<label for="field_email_login"><input id="field_email_login" name="xo_security_options[email_login]" type="checkbox" value="1" class="code" ' . checked( 1, $email_login, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
+	}
+
 	function option_page_field_login_captcha() {
-		$login_captcha = isset( $this->options['login_captcha'] ) ? $this->options['login_captcha'] : '';
+		$login_captcha = isset( $this->parent->options['login_captcha'] ) ? $this->parent->options['login_captcha'] : '';
 		echo '<select id="field_login_captcha" name="xo_security_options[login_captcha]">';
 		echo '<option value=""' . ($login_captcha == '' ? ' selected' : '') . '>' . __( 'Disabled', 'xo-security' ) . '</option>';
 		echo '<option value="en"' . ($login_captcha == 'en' ? ' selected' : '') . '>' . __( 'Alphanumeric', 'xo-security' ) . '</option>';
@@ -476,7 +510,7 @@ jQuery(document).ready(function($) {
 	}
 
 	function option_page_field_comment_captcha() {
-		$comment_captcha = isset( $this->options['comment_captcha'] ) ? $this->options['comment_captcha'] : '';
+		$comment_captcha = isset( $this->parent->options['comment_captcha'] ) ? $this->parent->options['comment_captcha'] : '';
 		echo '<select id="field_comment_captcha" name="xo_security_options[comment_captcha]">';
 		echo '<option value=""' . ($comment_captcha == '' ? ' selected' : '') . '>' . __( 'Disabled', 'xo-security' ) . '</option>';
 		echo '<option value="en"' . ($comment_captcha == 'en' ? ' selected' : '') . '>' . __( 'Alphanumeric', 'xo-security' ) . '</option>';
@@ -494,7 +528,7 @@ jQuery(document).ready(function($) {
 	}
 
 	function option_page_field_auto_truncate() {
-		$auto_truncate = isset( $this->options['auto_truncate'] ) ? $this->options['auto_truncate'] : '0';
+		$auto_truncate = isset( $this->parent->options['auto_truncate'] ) ? $this->parent->options['auto_truncate'] : '0';
 		echo '<select id="field_auto_truncate" name="xo_security_options[auto_truncate]">';
 		echo '<option value="0"' . ($auto_truncate == '0' ? ' selected' : '') . '>' . __( 'Not automatic deletion', 'xo-security' ) . '</option>';
 		echo '<option value="30"' . ($auto_truncate == '30' ? ' selected' : '') . '>' . __( 'Older than 30 days', 'xo-security' ) . '</option>';
@@ -503,30 +537,31 @@ jQuery(document).ready(function($) {
 	}
 
 	function option_page_field_login_page() {
-		$c = isset( $this->options['login_page'] ) ? $this->options['login_page'] : false;
+		$c = isset( $this->parent->options['login_page'] ) ? $this->parent->options['login_page'] : false;
 		echo '<label for="field_login_page"><input id="field_login_page" name="xo_security_options[login_page]" type="checkbox" value="1" class="code" ' . checked( 1, $c, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
-		$name = isset( $this->options['login_page_name'] ) ? $this->options['login_page_name'] : '';
+		$name = isset( $this->parent->options['login_page_name'] ) ? $this->parent->options['login_page_name'] : '';
 		echo '<p><label for="field_login_page_name">'.__( 'Login file:', 'xo-security' ).' <input id="field_login_page_name" name="xo_security_options[login_page_name]" type="text" value="' . $name . '" class="regular-text" style="max-width:15em; display: inline;" maxlength="40" /></label>.php</p>';
 		echo '<p>URL: <span id="login_url"></span></p>';
 		echo '<p>' . __( 'Characters can be used in the login file is only lowercase letters, numbers, hyphens and underscores.', 'xo-security' ) . '</p>';
 	}
 
 	function option_page_field_xmlrpc() {
-		$xmlrpc = isset( $this->options['xmlrpc'] ) ? $this->options['xmlrpc'] : false;
+		$xmlrpc = isset( $this->parent->options['xmlrpc'] ) ? $this->parent->options['xmlrpc'] : false;
 		echo '<label for="field_xmlrpc"><input id="field_xmlrpc" name="xo_security_options[xmlrpc]" type="checkbox" value="1" class="code" ' . checked( 1, $xmlrpc, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
 	}
 
 	function option_page_field_pingback() {
-		$pingback = isset( $this->options['pingback'] ) ? $this->options['pingback'] : false;
+		$pingback = isset( $this->parent->options['pingback'] ) ? $this->parent->options['pingback'] : false;
 		echo '<label for="field_pingback"><input id="field_pingback" name="xo_security_options[pingback]" type="checkbox" value="1" class="code" ' . checked( 1, $pingback, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
 	}
 
 	function option_page_field_rest() {
-		$c = isset( $this->options['rest'] ) ? $this->options['rest'] : false;
+		$c = isset( $this->parent->options['rest'] ) ? $this->parent->options['rest'] : false;
 		echo '<label for="field_rest"><input id="field_rest" name="xo_security_options[rest]" type="checkbox" value="1" class="code" ' . checked( 1, $c, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
 
-		$select_items = isset( $this->options['rest_exclude'] ) ? explode( ',', $this->options['rest_exclude'] ) : array();
+		$select_items = isset( $this->parent->options['rest_exclude'] ) ? explode( ',', $this->parent->options['rest_exclude'] ) : array();
 		$items = array(
+			'wp' => 'WP',
 			'oembed' => 'oEmbed',
 			'jetpack' => 'Jetpack',
 			'contact-form-7' => 'Contact Form 7',
@@ -548,20 +583,20 @@ jQuery(document).ready(function($) {
 	}
 
 	function option_page_field_rest_rename() {
-		$c = isset( $this->options['rest_rename'] ) ? $this->options['rest_rename'] : false;
+		$c = isset( $this->parent->options['rest_rename'] ) ? $this->parent->options['rest_rename'] : false;
 		echo '<label for="field_rest_rename"><input id="field_rest_rename" name="xo_security_options[rest_rename]" type="checkbox" value="1" class="code" ' . checked( 1, $c, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
-		$name = !empty( $this->options['rest_name'] ) ? $this->options['rest_name'] : rest_get_url_prefix();
+		$name = !empty( $this->parent->options['rest_name'] ) ? $this->parent->options['rest_name'] : rest_get_url_prefix();
 		echo '<p><label for="field_rest_name">' . __( 'Prefix:', 'xo-security' ) . ' <input id="field_rest_name" name="xo_security_options[rest_name]" type="text" value="' . $name . '" class="regular-text" style="max-width:15em; display: inline;" maxlength="40" /></label></p>';
 		echo '<p>' . __( 'Characters can be used in the prefix is only lowercase letters, numbers, hyphens and underscores.', 'xo-security' ) . '</p>';
 	}
 
 	function option_page_field_author_archive() {
-		$author_archive = isset( $this->options['author_archive'] ) ? $this->options['author_archive'] : false;
+		$author_archive = isset( $this->parent->options['author_archive'] ) ? $this->parent->options['author_archive'] : false;
 		echo '<label for="field_author_archive"><input id="field_author_archive" name="xo_security_options[author_archive]" type="checkbox" value="1" class="code" ' . checked( 1, $author_archive, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
 	}
 
 	function option_page_field_comment_author_class() {
-		$comment_author_class = isset( $this->options['comment_author_class'] ) ? $this->options['comment_author_class'] : false;
+		$comment_author_class = isset( $this->parent->options['comment_author_class'] ) ? $this->parent->options['comment_author_class'] : false;
 		echo '<label for="field_comment_author_class"><input id="field_comment_author_class" name="xo_security_options[comment_author_class]" type="checkbox" value="1" class="code" ' . checked( 1, $comment_author_class, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
 	}
 
@@ -635,9 +670,9 @@ jQuery(document).ready(function($) {
 		}
 
 		if ( $input['auto_truncate'] > 0 ) {
-			$wpdb->query( $wpdb->prepare( "DELETE FROM `{$this->loginlog_table}` WHERE `login_time` <= DATE_SUB(NOW(), INTERVAL %d day)", $input['auto_truncate'] ) );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM `{$this->parent->loginlog_table}` WHERE `login_time` <= DATE_SUB(NOW(), INTERVAL %d day)", $input['auto_truncate'] ) );
 		}
-		
+
 		$output['interval'] = $input['interval'];
 		$output['limit_count'] = $input['limit_count'];
 		$output['blocked_tarpit'] = $input['blocked_tarpit'];
@@ -650,16 +685,18 @@ jQuery(document).ready(function($) {
 		$output['login_alert_admin_only'] = isset( $input['login_alert_admin_only'] ) ? $input['login_alert_admin_only'] : false;
 		$output['login_captcha'] = $input['login_captcha'];
 		$output['auto_truncate'] = $input['auto_truncate'];
+		$output['error_login_message'] = isset( $input['error_login_message'] ) ? $input['error_login_message'] : false;
+		$output['email_login'] = isset( $input['email_login'] ) ? $input['email_login'] : false;
 
 		return $output;
 	}
 
 	function comment_sanitize( $input ) {
 		global $option_page;
-		
+
 		if ( $option_page !== 'xo_security_comment' )
 			return $input;
-		
+
 		$output = get_option( 'xo_security_options' );
 
 		$output['comment_captcha'] = $input['comment_captcha'];
@@ -669,7 +706,7 @@ jQuery(document).ready(function($) {
 
 	function xmlrpc_sanitize( $input ) {
 		global $option_page;
-		
+
 		if ( $option_page !== 'xo_security_xmlrpc' )
 			return $input;
 
@@ -683,7 +720,7 @@ jQuery(document).ready(function($) {
 
 	function restapi_sanitize( $input ) {
 		global $option_page;
-		
+
 		if ( $option_page !== 'xo_security_restapi' )
 			return $input;
 
@@ -706,13 +743,13 @@ jQuery(document).ready(function($) {
 		}
 		$output['rest_rename'] = $input['rest_rename'];
 		$output['rest_name'] = $input['rest_name'];
-		
+
 		return $output;	
 	}
 
 	function secret_sanitize( $input ) {
 		global $option_page;
-		
+
 		if ( $option_page !== 'xo_security_secret' )
 			return $input;
 
@@ -727,7 +764,7 @@ jQuery(document).ready(function($) {
 			}
 			set_transient( 'xo_security_flush_rewrite_rules', true, MINUTE_IN_SECONDS );
 		}
-		
+
 		$output['author_archive'] = $input['author_archive'];
 		$output['comment_author_class'] = isset( $input['comment_author_class'] ) ? $input['comment_author_class'] : false;
 
@@ -746,10 +783,10 @@ jQuery(document).ready(function($) {
 		$user_login = $current_user->get( 'user_login' );
 
 		$current_date = $wpdb->get_var(
-			"SELECT `login_time` FROM `{$this->loginlog_table}` WHERE `user_name`='{$user_login}' AND `success`=1 ORDER BY `login_time` DESC LIMIT 1;"
+			"SELECT `login_time` FROM `{$this->parent->loginlog_table}` WHERE `user_name`='{$user_login}' AND `success`=1 ORDER BY `login_time` DESC LIMIT 1;"
 		);
 		$last_date = $wpdb->get_var(
-			"SELECT `login_time` FROM `{$this->loginlog_table}` WHERE `user_name`='{$user_login}' AND `success`=1 ORDER BY `login_time` DESC LIMIT 1,2;"
+			"SELECT `login_time` FROM `{$this->parent->loginlog_table}` WHERE `user_name`='{$user_login}' AND `success`=1 ORDER BY `login_time` DESC LIMIT 1,2;"
 		);
 
 		echo '<div class="login_widget">';
@@ -761,8 +798,8 @@ jQuery(document).ready(function($) {
 
 		if ( $current_user->has_cap( 'administrator' ) ) {
 			$timestamp = current_time( 'timestamp' );
-			$interval_hour = isset( $this->options['interval'] ) ? (int)$this->options['interval'] : 0;
-			$limit_count = isset( $this->options['limit_count'] ) ? (int)$this->options['limit_count'] : 0;
+			$interval_hour = isset( $this->parent->options['interval'] ) ? (int)$this->parent->options['interval'] : 0;
+			$limit_count = isset( $this->parent->options['limit_count'] ) ? (int)$this->parent->options['limit_count'] : 0;
 
 			$blocking_count = 0;
 			if ( $interval_hour > 0 && $limit_count !== 0 ) {
@@ -770,8 +807,8 @@ jQuery(document).ready(function($) {
 				$blocking_count = $wpdb->get_var(
 					"SELECT COUNT(`ip_address`) FROM (" .
 					"SELECT `ip_address` FROM (" .
-					"SELECT `ip_address` FROM `{$this->loginlog_table}` AS t2 WHERE {$limit_count}>=(" .
-					"SELECT COUNT(*) FROM `{$this->loginlog_table}` AS t1 WHERE t1.`ip_address`=t2.`ip_address` AND t1.`id`>=t2.`id`" .
+					"SELECT `ip_address` FROM `{$this->parent->loginlog_table}` AS t2 WHERE {$limit_count}>=(" .
+					"SELECT COUNT(*) FROM `{$this->parent->loginlog_table}` AS t1 WHERE t1.`ip_address`=t2.`ip_address` AND t1.`id`>=t2.`id`" .
 					") AND `success`=0 AND `login_time` > '{$time}' ORDER BY `ip_address`, `id` DESC".
 					") AS t3 GROUP BY `ip_address` HAVING ((Count(*))>={$limit_count})" .
 					") AS t4;"
@@ -781,11 +818,11 @@ jQuery(document).ready(function($) {
 			$hour = $interval_hour > 0 ? $interval_hour : 24;
 			$time = date( 'Y-m-d H:i:s', (int)$timestamp - ( $hour * 60 * 60 ) );
 			$failed_recent_count = $wpdb->get_var(
-				"SELECT COUNT(`ip_address`) FROM `{$this->loginlog_table}` WHERE `success`=0 AND `login_time`>'{$time}';"
+				"SELECT COUNT(`ip_address`) FROM `{$this->parent->loginlog_table}` WHERE `success`=0 AND `login_time`>'{$time}';"
 			);
 
 			$first_date = $wpdb->get_var(
-				"SELECT `login_time` FROM `{$this->loginlog_table}` ORDER BY `login_time` ASC LIMIT 1;"
+				"SELECT `login_time` FROM `{$this->parent->loginlog_table}` ORDER BY `login_time` ASC LIMIT 1;"
 			);
 			if ( $first_date === null ) {
 				$day = 0;
@@ -793,7 +830,7 @@ jQuery(document).ready(function($) {
 			} else {
 				$day = (int)(abs( $timestamp - strtotime( $first_date ) ) / ( 60 * 60 * 24 ) );
 				$failed_count = $wpdb->get_var(
-					"SELECT COUNT(`ip_address`) FROM `{$this->loginlog_table}` WHERE `success`=0;"
+					"SELECT COUNT(`ip_address`) FROM `{$this->parent->loginlog_table}` WHERE `success`=0;"
 				);
 			}
 

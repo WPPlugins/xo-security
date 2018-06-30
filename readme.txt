@@ -3,7 +3,7 @@ Contributors: ishitaka
 Tags: security, login, pingback, xmlrpc, captcha, rest, nginx
 Requires at least: 4.6
 Tested up to: 4.9
-Stable tag: 1.9.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,8 @@ This plugin does not write to .htaccess files. Nginx also works.
 * Login CAPTCHA.
 * Comment form CAPTCHA.
 * Change login page URL (WordPress multisite subdomain type is not supported).
+* Disable login by mail address.
+* Change login error message generically.
 * Block access to wp-admin.
 * Disable XML-RPC.
 * Disable XML-RPC Pingback.
@@ -31,7 +33,7 @@ This plugin does not write to .htaccess files. Nginx also works.
 * Remove comment author class of comments list.
 * WordPress multisite support.
 
-The CAPTCHA feature requires mbstring and a GD library.
+The CAPTCHA feature requires mbstring and GD library.
 
 == Installation ==
 
@@ -60,18 +62,15 @@ Please install mbstring and GD library.
 
 == Changelog ==
 
+= 2.0.0 =
+
+* Added option to change login error message.
+* Added option to disable login by mail address.
+* Added WP to exclusion item of the REST API invalid.
+
 = 1.9.0 =
 
 * Added CAPTCHA to the comment form.
-
-= 1.8.2 =
-
-* Fixed a bug that CAPTCHA characters could be garbled on some servers.
-
-= 1.8.1 =
-
-* Fixed minor bugs.
-* Deleted unused files.
 
 = 1.8.0 =
 
@@ -83,39 +82,14 @@ Please install mbstring and GD library.
 * Added a setting to exclude disabling the REST API.
 * Not supported for WordPress 4.5 and earlier.
 
-= 1.6.2 =
-
-* Fixed sort bug in login log.
-* Improve setting page.
-
-= 1.6.1 =
-
-* Fixed bug that login log was not displayed on multisite.
-* Tested on WordPress 4.8.
-
 = 1.6.0 =
 
 * Change the IP address acquired the HTTP_X_FORWARDED_FOR via a proxy server.
 * Added login limit with language settings.
 
-= 1.5.3 =
-
-* Fixed XSS vulnerability - Thanks to pluginvulnerabilities.com
-
-= 1.5.2 =
-
-* Improve setting page.
-* Tested on PHP 7.
-
-= 1.5.1 =
-
-* Supported disable the REST API to WordPress 4.7.
-* Tested on WordPress 4.7.
-
 = 1.5.0 =
 
 * Added support for WordPress multisite.
-* Tested on WordPress 4.6.
 
 = 1.4.0 =
 
@@ -124,7 +98,6 @@ Please install mbstring and GD library.
 = 1.3.0 =
 
 * Added option in login alert administrators only.
-* Tested on WordPress 4.5.
 
 = 1.2.0 =
 

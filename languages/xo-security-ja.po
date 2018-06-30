@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: XO Security\n"
-"POT-Creation-Date: 2017-08-27 22:41+0900\n"
-"PO-Revision-Date: 2017-08-27 22:53+0900\n"
+"POT-Creation-Date: 2018-06-30 16:56+0900\n"
+"PO-Revision-Date: 2018-06-30 17:06+0900\n"
 "Last-Translator: ishitaka\n"
 "Language-Team: \n"
 "Language: ja\n"
@@ -15,18 +15,18 @@ msgstr ""
 "X-Poedit-KeywordsList: __;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;"
 "esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;"
 "_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
-"X-Generator: Poedit 1.8.6\n"
+"X-Generator: Poedit 2.0.8\n"
 "X-Poedit-SearchPath-0: .\n"
 
-#: inc/admin.php:38 inc/admin.php:139
+#: inc/admin.php:38 inc/admin.php:145
 msgid "Login log"
 msgstr "ログインログ"
 
-#: inc/admin.php:56
+#: inc/admin.php:57
 msgid "Number of items per page:"
 msgstr "ページごとに表示する項目数:"
 
-#: inc/admin.php:62 inc/admin.php:76
+#: inc/admin.php:62 inc/admin.php:78
 msgid "Overview"
 msgstr "概要"
 
@@ -42,11 +42,11 @@ msgstr ""
 "ユーザー名が既存のユーザーと同じ場合、パスワードは表示されません（ログ自身に"
 "記録されていません）。"
 
-#: inc/admin.php:78
+#: inc/admin.php:80
 msgid "XO Security setup."
 msgstr "XO Security の設定を行います。"
 
-#: inc/admin.php:79
+#: inc/admin.php:81
 msgid ""
 "Limit of records and login attempts of login log, change the login page, "
 "disable such as XML-RPC, it makes the security-related settings."
@@ -54,15 +54,15 @@ msgstr ""
 "ログインログの記録やログイン試行の制限、ログインページの変更、XML-RPC の無効"
 "化等、セキュリティ関連の設定をします。"
 
-#: inc/admin.php:83 inc/admin.php:261
+#: inc/admin.php:85 inc/admin.php:271
 msgid "Login"
 msgstr "ログイン"
 
-#: inc/admin.php:85
+#: inc/admin.php:87
 msgid "Make login related settings."
 msgstr "ログイン関連の設定を行います。"
 
-#: inc/admin.php:86
+#: inc/admin.php:88
 msgid ""
 "Number of trials restriction limits the number of times that you can try "
 "from the same IP address during a specified time. From was over a specified "
@@ -71,19 +71,19 @@ msgstr ""
 "試行回数制限は、指定の時間の間に同じ IP アドレスから試行できる回数を制限しま"
 "す。指定の回数をオーバーした IP アドレスからはログインできなくなります。"
 
-#: inc/admin.php:87
+#: inc/admin.php:89
 msgid "Login page, Change the name of the login page."
 msgstr "ログインページは、ログインページの名前を変更します。"
 
-#: inc/admin.php:88
+#: inc/admin.php:90
 msgid "Login alert, Send an e-mail when login."
 msgstr "ログインアラートは、ログイン時にメールを送信します。"
 
-#: inc/admin.php:89
+#: inc/admin.php:91
 msgid "Login CAPTCHA, add CAPTCHA to the login page."
 msgstr "ログイン CAPTCHA は、ログインページに CAPTCHA を追加します。"
 
-#: inc/admin.php:90
+#: inc/admin.php:92
 msgid ""
 "Automatic deletion of login log automatically deletes the old log in the log "
 "of the previous period specified."
@@ -91,23 +91,23 @@ msgstr ""
 "ログインログの自動削除は指定の期間以前の古いログインログを自動的に削除しま"
 "す。"
 
-#: inc/admin.php:94 inc/admin.php:262
+#: inc/admin.php:96 inc/admin.php:272
 msgid "Comment"
 msgstr "コメント"
 
-#: inc/admin.php:96
+#: inc/admin.php:98
 msgid "Make comment related settings."
 msgstr "コメント関連の設定を行います。"
 
-#: inc/admin.php:97
+#: inc/admin.php:99
 msgid "Comment CAPTCHA, add CAPTCHA to the comment form."
 msgstr "コメント CAPTCHA は、コメントフォームに CAPTCHA を追加します。"
 
-#: inc/admin.php:101 inc/admin.php:263
+#: inc/admin.php:103 inc/admin.php:273
 msgid "XML-RPC"
 msgstr "XML-RPC"
 
-#: inc/admin.php:103
+#: inc/admin.php:105
 msgid ""
 "Disable XML-RPC, XML-RPC functionality disabled. This setting does not "
 "disable XML-RPC pingback."
@@ -115,28 +115,28 @@ msgstr ""
 "XML-RPC の無効化は、XML-RPC を無効にします。この設定では、XML-RPC ピンバック"
 "は無効になりません。"
 
-#: inc/admin.php:104
+#: inc/admin.php:106
 msgid "Disabling pingback XML-RPC, XML-RPC pingback functionality disabled."
 msgstr "XML-RPC ピンバックの無効化は、XML-RPC ピンバック機能を無効化します。"
 
-#: inc/admin.php:108 inc/admin.php:264
+#: inc/admin.php:110 inc/admin.php:274
 msgid "REST API"
 msgstr "REST API"
 
-#: inc/admin.php:110
+#: inc/admin.php:112
 msgid "Disable REST API, REST API functionality disabled."
 msgstr "REST API の無効化は、REST API を無効にします。"
 
-#: inc/admin.php:111
+#: inc/admin.php:113
 msgid "REST API URL prefix, Change the prefix for the REST API URL."
 msgstr ""
 "REST API URL プレフィックスは、REST API URL のプレフィックスを変更します。"
 
-#: inc/admin.php:115 inc/admin.php:265
+#: inc/admin.php:117 inc/admin.php:275
 msgid "Secret"
 msgstr "秘匿"
 
-#: inc/admin.php:117
+#: inc/admin.php:119
 msgid ""
 "Disabling author archives the author archive page does not appear. Avoid it "
 "this URL of the author archive page gets in a login name."
@@ -145,7 +145,7 @@ msgstr ""
 "これにより作成者アーカイブページの URL よりログイン名を取得されてしまうのを防"
 "ぎます。オンにすることを強く推奨します。"
 
-#: inc/admin.php:118
+#: inc/admin.php:120
 msgid ""
 "Disable comment author name class removes the comment author name class "
 "added to the comments list \"comment-author-xxx\" (where xxx is the login "
@@ -155,123 +155,139 @@ msgstr ""
 "\"comment-author-xxx\"（xxx はログイン名）を取り除きます。ログイン名を取得さ"
 "れてしまうのを防ぎます。"
 
-#: inc/admin.php:224
+#: inc/admin.php:232
 msgid "No results match"
 msgstr "一致する結果はありません"
 
-#: inc/admin.php:258
+#: inc/admin.php:268
 msgid "XO Security Settings"
 msgstr "XO Security 設定"
 
-#: inc/admin.php:260
+#: inc/admin.php:270
 msgid "Status"
 msgstr "ステータス"
 
-#: inc/admin.php:317
+#: inc/admin.php:329
 msgid "Setting status"
 msgstr "設定状況"
 
-#: inc/admin.php:322
+#: inc/admin.php:334
 msgid "Feature"
 msgstr "機能"
 
-#: inc/admin.php:323
+#: inc/admin.php:335
 msgid "Description"
 msgstr "説明"
 
-#: inc/admin.php:329
+#: inc/admin.php:341
 msgid "Record login"
 msgstr "ログインログ記録"
 
-#: inc/admin.php:330
+#: inc/admin.php:342
 msgid "Record the login log."
 msgstr "ログインログを記録します。"
 
-#: inc/admin.php:334
+#: inc/admin.php:346
 msgid "Infinite login attempts"
 msgstr "ログイン試行回数制限"
 
-#: inc/admin.php:335
+#: inc/admin.php:347
 msgid "Block connections that repeat login failures."
 msgstr "ログイン失敗を繰り返す接続元をブロックします。"
 
-#: inc/admin.php:339 inc/admin.php:407
+#: inc/admin.php:351 inc/admin.php:429
 msgid "Modify login page"
 msgstr "ログインページの変更"
 
-#: inc/admin.php:340
+#: inc/admin.php:352
 msgid "Change the name of the login page."
 msgstr "ログインページの名前を変更します。"
 
-#: inc/admin.php:344 inc/admin.php:408
+#: inc/admin.php:356 inc/admin.php:430
 msgid "Login Alert"
 msgstr "ログインアラート"
 
-#: inc/admin.php:345
+#: inc/admin.php:357
 msgid "Send a mail when you log in."
 msgstr "ログイン時にメールを送信します。"
 
-#: inc/admin.php:349 inc/admin.php:410
+#: inc/admin.php:361 inc/admin.php:431
+msgid "Change login error message"
+msgstr "ログインエラーメッセージの変更"
+
+#: inc/admin.php:362
+msgid "Change login error message generically."
+msgstr "ログインエラーメッセージを汎用的なものに変更します。"
+
+#: inc/admin.php:366 inc/admin.php:432
+msgid "Disable login by mail address"
+msgstr "メールアドレスによるログインの無効化"
+
+#: inc/admin.php:367
+msgid "Disable login by mail address."
+msgstr "メールアドレスによるログインを無効化します。"
+
+#: inc/admin.php:371 inc/admin.php:433
 msgid "Login language Restrictions"
 msgstr "ログイン言語制限"
 
-#: inc/admin.php:350
+#: inc/admin.php:372
 msgid "Limit the languages that can be logged in."
 msgstr "ログインできる言語を制限します。"
 
-#: inc/admin.php:354 inc/admin.php:409
+#: inc/admin.php:376 inc/admin.php:434
 msgid "Login CAPTCHA"
 msgstr "ログイン CAPTCHA"
 
-#: inc/admin.php:355
+#: inc/admin.php:377
 msgid "Add CAPTCHA to the login page."
 msgstr "ログインページに CAPTCHA を追加します。"
 
-#: inc/admin.php:359 inc/admin.php:415
+#: inc/admin.php:381 inc/admin.php:439
 msgid "Comment CAPTCHA"
 msgstr "コメント CAPTCHA"
 
-#: inc/admin.php:360
+#: inc/admin.php:382
 msgid "Add CAPTCHA to the comment form."
 msgstr "コメントフォームに CAPTCHA を追加します。"
 
-#: inc/admin.php:364 inc/admin.php:419
+#: inc/admin.php:386 inc/admin.php:443
 msgid "Disable XML-RPC"
 msgstr "XML-RPC の無効化"
 
-#: inc/admin.php:365
+#: inc/admin.php:387
 msgid "Disable the XML-RPC."
 msgstr "XML-RPC を無効にします。"
 
-#: inc/admin.php:369 inc/admin.php:420
+#: inc/admin.php:391 inc/admin.php:444
 msgid "Disable XML-RPC Pinback"
 msgstr "XML-RPC ピンバックの無効化"
 
-#: inc/admin.php:370
+#: inc/admin.php:392
 msgid "Disable XML-RPC pingback features."
 msgstr "XML-RPC ピンバック機能を無効化します。"
 
-#: inc/admin.php:374 inc/admin.php:424
+#: inc/admin.php:396 inc/admin.php:448
 msgid "Disable REST API"
 msgstr "REST API の無効化"
 
-#: inc/admin.php:375
+#: inc/admin.php:397
 msgid "Disable the REST API."
 msgstr "REST API を無効にします。"
 
-#: inc/admin.php:379 inc/admin.php:425
+#: inc/admin.php:401 inc/admin.php:449
 msgid "Change REST API URL prefix"
 msgstr "REST API URL の変更"
 
-#: inc/admin.php:380
+#: inc/admin.php:402
 msgid "Change the prefix for the REST API URL."
 msgstr "REST API URL のプレフィックスを変更します。"
 
-#: inc/admin.php:384 inc/admin.php:429
+#: inc/admin.php:406 inc/admin.php:453
 msgid "Disable author archives"
 msgstr "作成者アーカイブの無効化"
 
-#: inc/admin.php:385
+#: inc/admin.php:407
 msgid ""
 "Author archive page does not appear. Avoid it this URL of the author archive "
 "page gets in a login name."
@@ -279,11 +295,11 @@ msgstr ""
 "作成者アーカイブページを表示しないようにします。これにより作成者アーカイブ"
 "ページの URL よりログイン名を取得されてしまうのを防ぎます。"
 
-#: inc/admin.php:389 inc/admin.php:430
+#: inc/admin.php:411 inc/admin.php:454
 msgid "Disable comment author name class"
 msgstr "コメント著者クラスの無効化"
 
-#: inc/admin.php:390
+#: inc/admin.php:412
 msgid ""
 "Remove the comment author name class added to the comments list. Protects "
 "against it to obtain the login name."
@@ -291,76 +307,77 @@ msgstr ""
 "コメントリストに追加されるコメント著者クラスを取り除きます。ログイン名を取得"
 "されてしまうのを防ぎます。"
 
-#: inc/admin.php:404
+#: inc/admin.php:426
 msgid "Infinite attempts"
 msgstr "試行回数制限"
 
-#: inc/admin.php:405
+#: inc/admin.php:427
 msgid "Block time delay"
 msgstr "ブロック時の応答遅延"
 
-#: inc/admin.php:406
+#: inc/admin.php:428
 msgid "Failure time delay"
 msgstr "失敗時の応答遅延"
 
-#: inc/admin.php:411
+#: inc/admin.php:435
 msgid "Automatic removal of log"
 msgstr "ログインログの自動削除"
 
-#: inc/admin.php:436
+#: inc/admin.php:460
 msgid "No limit"
 msgstr "試行回数の制限なし"
 
-#: inc/admin.php:437
+#: inc/admin.php:461
 msgid "During the one-hour"
 msgstr "1時間の間に"
 
-#: inc/admin.php:438
+#: inc/admin.php:462
 msgid "During the 12-hour"
 msgstr "12時間の間に"
 
-#: inc/admin.php:439
+#: inc/admin.php:463
 msgid "During the 24-hour"
 msgstr "24時間の間に"
 
-#: inc/admin.php:440
+#: inc/admin.php:464
 msgid "During the 48-hour"
 msgstr "48時間の間に"
 
-#: inc/admin.php:444
+#: inc/admin.php:468
 msgid "times permission"
 msgstr "回までリトライを許可する"
 
-#: inc/admin.php:449
+#: inc/admin.php:473
 msgid "sec (0-120)"
 msgstr "秒（0 から 120）"
 
-#: inc/admin.php:454
+#: inc/admin.php:478
 msgid "sec (0-10)"
 msgstr "秒（0 から 10）"
 
-#: inc/admin.php:460 inc/admin.php:507 inc/admin.php:516 inc/admin.php:521
-#: inc/admin.php:526 inc/admin.php:552 inc/admin.php:560 inc/admin.php:565
+#: inc/admin.php:484 inc/admin.php:495 inc/admin.php:500 inc/admin.php:541
+#: inc/admin.php:550 inc/admin.php:555 inc/admin.php:560 inc/admin.php:587
+#: inc/admin.php:595 inc/admin.php:600
 msgid "ON"
 msgstr "オン"
 
-#: inc/admin.php:461
+#: inc/admin.php:485
 msgid "Login at %SITENAME% site"
 msgstr "%SITENAME% サイトにログイン"
 
-#: inc/admin.php:462
+#: inc/admin.php:486
 msgid "Subject:"
 msgstr "件名:"
 
-#: inc/admin.php:463
+#: inc/admin.php:487
 msgid "%USERNAME% logged in at %DATE% %TIME%"
 msgstr "%USERNAME% が %DATE% %TIME% にログインしました。"
 
-#: inc/admin.php:464
+#: inc/admin.php:488
 msgid "Body:"
 msgstr "本文:"
 
-#: inc/admin.php:465
+#: inc/admin.php:489
 msgid ""
 "In the Subject and Body, the following variables can be used: %SITENAME%, "
 "%USERNAME%, %DATE%, %TIME%, %IPADDRESS%, %USERAGENT%"
@@ -368,39 +385,39 @@ msgstr ""
 "件名と本文では、次の変数が使用できます: %SITENAME%, %USERNAME%, %DATE%, %TIME"
 "%, %IPADDRESS%, %USERAGENT%"
 
-#: inc/admin.php:466
+#: inc/admin.php:490
 msgid "Administrators only"
 msgstr "管理者のみ"
 
-#: inc/admin.php:472 inc/admin.php:481 inc/admin.php:492
+#: inc/admin.php:506 inc/admin.php:515 inc/admin.php:526
 msgid "Disabled"
 msgstr "無効"
 
-#: inc/admin.php:473 inc/admin.php:482
+#: inc/admin.php:507 inc/admin.php:516
 msgid "Alphanumeric"
 msgstr "英数字"
 
-#: inc/admin.php:474 inc/admin.php:483
+#: inc/admin.php:508 inc/admin.php:517
 msgid "Hiragana (Japanese)"
 msgstr "ひらがな"
 
-#: inc/admin.php:499
+#: inc/admin.php:533
 msgid "Not automatic deletion"
 msgstr "自動削除しない"
 
-#: inc/admin.php:500
+#: inc/admin.php:534
 msgid "Older than 30 days"
 msgstr "30日以前"
 
-#: inc/admin.php:501
+#: inc/admin.php:535
 msgid "Older than 356 days"
 msgstr "356日以前"
 
-#: inc/admin.php:509
+#: inc/admin.php:543
 msgid "Login file:"
 msgstr "ログインファイル:"
 
-#: inc/admin.php:511
+#: inc/admin.php:545
 msgid ""
 "Characters can be used in the login file is only lowercase letters, numbers, "
 "hyphens and underscores."
@@ -408,23 +425,23 @@ msgstr ""
 "ログインファイルで使用できる文字は、英小文字、数字、ハイフンおよびアンダー"
 "バーのみです。"
 
-#: inc/admin.php:536
+#: inc/admin.php:571
 msgid "Exclude:"
 msgstr "除外:"
 
-#: inc/admin.php:537
+#: inc/admin.php:572
 msgid "Select Some Options"
 msgstr "選択してください"
 
-#: inc/admin.php:546
+#: inc/admin.php:581
 msgid "Exclusion setting is valid only in WordPress version 4.7 or later."
 msgstr "除外設定は WordPress バージョン 4.7 以降のみ有効です。"
 
-#: inc/admin.php:554
+#: inc/admin.php:589
 msgid "Prefix:"
 msgstr "プレフィックス:"
 
-#: inc/admin.php:555
+#: inc/admin.php:590
 msgid ""
 "Characters can be used in the prefix is only lowercase letters, numbers, "
 "hyphens and underscores."
@@ -432,27 +449,27 @@ msgstr ""
 "プレフィックスで使用できる文字は、英小文字、数字、ハイフンおよびアンダーバー"
 "のみです。"
 
-#: inc/admin.php:580
+#: inc/admin.php:615
 msgid "Attempts to limit the number of times enter numbers from 1 to 100."
 msgstr "試行回数制限の回数は 1 から 100 までの数字で入力してください。"
 
-#: inc/admin.php:586
+#: inc/admin.php:621
 msgid "In the numbers from 0 to 120 block when the response delay."
 msgstr "ブロック時の応答遅延は 0 から 120 までの数字で入力してください。"
 
-#: inc/admin.php:591
+#: inc/admin.php:626
 msgid "Failure response delay enter in the numbers from 0 to 10."
 msgstr "失敗時の応答遅延は 0 から 10 までの数字で入力してください。"
 
-#: inc/admin.php:599
+#: inc/admin.php:634
 msgid "Login file cannot be created."
 msgstr "ログインファイルを作成できません。"
 
-#: inc/admin.php:602
+#: inc/admin.php:637
 msgid "Unable to write."
 msgstr "書き込みできません。"
 
-#: inc/admin.php:617
+#: inc/admin.php:652
 msgid ""
 "The file specified in the login file already exists. Please enter a "
 "different name."
@@ -460,41 +477,41 @@ msgstr ""
 "ログインファイルで指定したファイルは既に存在します。別の名前を入力してくださ"
 "い。"
 
-#: inc/admin.php:622
+#: inc/admin.php:657
 msgid "Failed to create a login file."
 msgstr "ログインファイルを作成できませんでした。"
 
-#: inc/admin.php:628
+#: inc/admin.php:663
 msgid "It is not possible to omit the login file."
 msgstr "ログインファイルを省略することはできません。"
 
-#: inc/admin.php:738
+#: inc/admin.php:775
 msgid "Login information"
 msgstr "ログイン情報"
 
-#: inc/admin.php:757
+#: inc/admin.php:794
 msgid "Current login date"
 msgstr "現在のログイン日時"
 
-#: inc/admin.php:757 inc/admin.php:758
+#: inc/admin.php:794 inc/admin.php:795
 msgid "Unknown"
 msgstr "不明"
 
-#: inc/admin.php:758
+#: inc/admin.php:795
 msgid "Last login date"
 msgstr "前回のログイン日時"
 
-#: inc/admin.php:802
+#: inc/admin.php:839
 msgid "Login blocking count"
 msgstr "ブロックしている件数"
 
-#: inc/admin.php:803
+#: inc/admin.php:840
 #, php-format
 msgid "Failed login count (%d hour)"
 msgid_plural "Failed login count (%d hours)"
 msgstr[0] "ログイン失敗件数 (%d時間)"
 
-#: inc/admin.php:804
+#: inc/admin.php:841
 #, php-format
 msgid "Failed login count (%d day)"
 msgid_plural "Failed login count (%d days)"
@@ -528,7 +545,7 @@ msgstr "言語"
 msgid "User Agent"
 msgstr "ユーザーエージェント"
 
-#: inc/class-log-list-table.php:41
+#: inc/class-log-list-table.php:41 inc/main.php:148 inc/main.php:155
 msgid "Username"
 msgstr "ユーザー名"
 
@@ -560,39 +577,43 @@ msgstr "すべてのユーザー"
 msgid "Filter"
 msgstr "絞り込み検索"
 
-#: inc/main.php:149
+#: inc/main.php:178
 msgid "Sorry, cannot request the REST API."
 msgstr "申し訳ありません。REST API をリクエストできません。"
 
-#: inc/main.php:199 inc/main.php:230
+#: inc/main.php:229
 msgid "We restrict the login right now."
 msgstr "ただいまログインを制限しております。"
 
-#: inc/main.php:212
+#: inc/main.php:242
 msgid "The CAPTCHA code is wrong."
 msgstr "CAPTCHA コードが間違っています。"
 
-#: inc/main.php:215
+#: inc/main.php:245
 msgid "Please enter the CAPTCHA code."
 msgstr "CAPTCHA コードを入力してください。"
 
-#: inc/main.php:239
-msgid "Username or password is incorrect"
-msgstr "ユーザー名またはパスワードが間違っています"
+#: inc/main.php:260
+msgid "<strong>ERROR</strong>: We restrict the login right now."
+msgstr "<strong>エラー</strong>: ただいまログインを制限しております。"
 
-#: inc/main.php:304
+#: inc/main.php:269
+msgid "<strong>ERROR</strong>: Username or password is incorrect."
+msgstr "<strong>エラー</strong>: ユーザー名またはパスワードが間違っています。"
+
+#: inc/main.php:335
 msgid "Unable to login."
 msgstr "ログインできません。"
 
-#: inc/main.php:518 inc/main.php:527
+#: inc/main.php:557 inc/main.php:566
 msgid "CAPTCHA Code"
 msgstr "CAPTCHA コード"
 
-#: inc/main.php:558
+#: inc/main.php:597
 msgid "<strong>ERROR</strong>: Invalid CAPTCHA code."
 msgstr "<strong>エラー</strong>: CAPTCHA コードが無効です。"
 
-#: inc/main.php:558
+#: inc/main.php:597
 msgid "Error"
 msgstr "エラー"
 
