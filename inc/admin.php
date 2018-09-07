@@ -438,7 +438,7 @@ jQuery(document).ready(function($) {
 		<table class="xo-security-form-table">
 			<tbody>
 				<tr>
-					<th scope="row" class="status-check"><span class="<?php echo version_compare( $wp_version, '4.7' ) >= 0 ? 'check-on' : 'check-ng'; ?>"></span></th>
+					<th scope="row" class="status-check"><span class="<?php echo version_compare( $wp_version, '4.7.0' ) >= 0 ? 'check-on' : 'check-ng'; ?>"></span></th>
 					<td class="status-title"><?php _e( 'WordPress Version', 'xo-security' ); ?></td>
 					<td class="status-description"><?php echo $wp_version; ?></td>
 				</tr>
@@ -448,7 +448,7 @@ jQuery(document).ready(function($) {
 					<td class="status-description"><?php echo $php_version; ?></td>
 				</tr>
 				<tr>
-					<th scope="row" class="status-check"><span class="<?php echo version_compare( $php_version, '5.6' ) >= 0 ? 'check-on' : 'check-ng'; ?>"></span></th>
+					<th scope="row" class="status-check"><span class="<?php echo version_compare( $php_version, '5.0.0' ) >= 0 ? 'check-on' : 'check-ng'; ?>"></span></th>
 					<td class="status-title"><?php _e( 'MySQL Version', 'xo-security' ); ?></td>
 					<td class="status-description"><?php echo $mysql_version; ?></td>
 				</tr>
