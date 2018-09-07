@@ -3,7 +3,7 @@ Contributors: ishitaka
 Tags: security, login, pingback, xmlrpc, captcha, rest, nginx
 Requires at least: 4.6
 Tested up to: 4.9
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,6 @@ This plugin does not write to .htaccess files. Nginx also works.
 * Change login page URL (WordPress multisite subdomain type is not supported).
 * Disable login by mail address.
 * Change login error message generically.
-* Block access to wp-admin.
 * Disable XML-RPC.
 * Disable XML-RPC Pingback.
 * Disable REST API.
@@ -33,7 +32,7 @@ This plugin does not write to .htaccess files. Nginx also works.
 * Remove comment author class of comments list.
 * WordPress multisite support.
 
-The CAPTCHA feature requires mbstring and GD library.
+To use CAPTCHA, PHP extension are required for mbstring and GD.
 
 == Installation ==
 
@@ -62,11 +61,15 @@ Please install mbstring and GD library.
 
 == Changelog ==
 
+= 2.1.0 =
+
+* Added function to display site information.
+* Changed option to disable REST API.
+
 = 2.0.0 =
 
 * Added option to change login error message.
 * Added option to disable login by mail address.
-* Added WP to exclusion item of the REST API invalid.
 
 = 1.9.0 =
 
@@ -74,12 +77,11 @@ Please install mbstring and GD library.
 
 = 1.8.0 =
 
-* Added WooCommerce to exclusion item of the REST API invalid.
 * Added CAPTCHA to the login page.
 
 = 1.7.0 =
 
-* Added a setting to exclude disabling the REST API.
+* Added a setting to exclude disabling REST API.
 * Not supported for WordPress 4.5 and earlier.
 
 = 1.6.0 =
@@ -105,8 +107,8 @@ Please install mbstring and GD library.
 
 = 1.1.0 =
 
-* Added option to disable the REST API.
-* Added option to change the REST API URL prefix.
+* Added option to disable REST API.
+* Added option to change REST API URL prefix.
 * Change UserAgent white list & UserAgent black list option from the settings page to define().
 
 = 1.0.0 =

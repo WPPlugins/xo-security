@@ -39,15 +39,8 @@ class XO_Security_Admin {
 		add_action( "load-{$login_log_page}", array( $this, 'add_login_log_page_tabs' ) );
 
 		$settings_page = add_options_page( 'XO Security', 'XO Security', 'manage_options', 'xo-security-settings', array( $this, 'option_page' ) );
-		add_action( "admin_print_scripts-{$settings_page}", array( $this, 'settings_page_scripts' ) );
 		add_action( "load-{$settings_page}", array( $this, 'add_settings_page_tabs' ) );
 		add_filter( "admin_head-{$settings_page}", array( $this, 'options_page_add_js' ) );
-	}
-
-	function settings_page_scripts() {
-		$min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
-		wp_enqueue_script( 'jquery-chosen', XO_SECURITY_URL . "/js/chosen.jquery{$min}.js", array( 'jquery' ), '1.7.0' );
-		wp_enqueue_style( 'jquery-chosen', XO_SECURITY_URL . "/css/chosen{$min}.css", false, '1.7.0' );
 	}
 
 	/**
@@ -159,19 +152,19 @@ class XO_Security_Admin {
 <script type="text/javascript">
 jQuery(document).ready(function($) {
 	var
-		site_url = '<?php echo site_url('/'); ?>',
-		field_interval = $('#field_interval'),
-		field_login_page = $('#field_login_page'),
-		field_login_page_name = $('#field_login_page_name'),
-		field_rest = $('#field_rest'),
-		field_rest_exclude = $('#field_rest_exclude'),
-		field_rest_rename = $('#field_rest_rename'),
-		field_rest_name = $('#field_rest_name'),
+		site_url = "<?php echo site_url( '/' ); ?>",
+		field_interval = $("#field_interval"),
+		field_login_page = $("#field_login_page"),
+		field_login_page_name = $("#field_login_page_name"),
+		field_rest = $("#field_rest"),
+		field_rest_namespace = $("#xo_security_rest_disable input.namespace");
+		field_rest_rename = $("#field_rest_rename"),
+		field_rest_name = $("#field_rest_name"),
 		interval_change = function () {
-			if ('0' === field_interval.val()) {
-				$('#field_limit_count').attr("disabled", "disabled");
+			if ("0" === field_interval.val()) {
+				$("#field_limit_count").attr("disabled", "disabled");
 			} else {
-				$('#field_limit_count').removeAttr("disabled");
+				$("#field_limit_count").removeAttr("disabled");
 			}
 		},
 		login_page_change = function() {
@@ -186,21 +179,31 @@ jQuery(document).ready(function($) {
 			if (field_login_page.prop("checked")) {
 				var login_url = field_login_page_name.val();
 				if (login_url !== '') {
-					login_url = login_url.toLowerCase().replace(/[^\w-]/g, '');
+					login_url = login_url.toLowerCase().replace(/[^\w-]/g, "");
 					field_login_page_name.val(login_url);
-					$('#login_url').text(site_url + login_url + '.php');
+					$("#login_url").text(site_url + login_url + ".php");
 				} else {
-					$('#login_url').text('');
+					$("#login_url").text("");
 				}
 			} else {
-				$('#login_url').text(site_url + 'wp-login.php');
+				$("#login_url").text(site_url + "wp-login.php");
 			}
 		},
 		rest_change = function() {
 			if (field_rest.prop("checked")) {
-				field_rest_exclude.prop('disabled', false).trigger("chosen:updated");
+				$("#xo_security_rest_disable input").prop("disabled", false);
 			} else {
-				field_rest_exclude.prop('disabled', true).trigger("chosen:updated");
+				$("#xo_security_rest_disable input").prop("disabled", true);
+			}
+		},
+		rest_namespace_change = function() {
+			console.log(this);
+			var namespace = $(this).val();
+			console.log(namespace);
+			if ($(this).prop("checked")) {
+				$("input[data-namespace='" + namespace + "']").prop('checked', true);
+			} else {
+				$("input[data-namespace='" + namespace + "']").prop('checked', false);
 			}
 		},
 		rest_rename_change = function() {
@@ -214,7 +217,7 @@ jQuery(document).ready(function($) {
 		rest_name_update = function() {
 			var rest_name = field_rest_name.val();
 			if (rest_name !== undefined) {
-				rest_name = rest_name.toLowerCase().replace(/[^\w-]/g, '');
+				rest_name = rest_name.toLowerCase().replace(/[^\w-]/g, "");
 				field_rest_name.val(rest_name);
 			}
 		};
@@ -223,13 +226,13 @@ jQuery(document).ready(function($) {
 	field_login_page.change(login_page_change);
 	field_login_page_name.change(loginurl_update);
 	field_rest.change(rest_change);
+	field_rest_namespace.change(rest_namespace_change);
 	field_rest_rename.change(rest_rename_change);
 	field_rest_name.change(rest_name_update);
 	interval_change();
 	login_page_change();
+	rest_change();
 	rest_rename_change();
-
-	$('.chosen').chosen({ no_results_text: "<?php _e( 'No results match', 'xo-security' ); ?>" });
 });
 </script>
 <?php
@@ -312,6 +315,8 @@ jQuery(document).ready(function($) {
 	}
 
 	function status_page() {
+		global $wp_version, $wpdb;
+
 		$interval = isset( $this->parent->options['interval'] ) ? $this->parent->options['interval'] : '0';
 		$login_page = isset( $this->parent->options['login_page'] ) ? $this->parent->options['login_page'] : false;
 		$login_alert = isset( $this->parent->options['login_alert'] ) ? $this->parent->options['login_alert'] : false;
@@ -410,6 +415,52 @@ jQuery(document).ready(function($) {
 					<th scope="row" class="status-check"><span class="<?php echo ( $comment_author_class ? 'check-on' : 'check-off' ); ?>"></span></th>
 					<td class="status-title"><?php _e( 'Disable comment author name class', 'xo-security' ); ?></td>
 					<td class="status-description"><?php _e( 'Remove the comment author name class added to the comments list. Protects against it to obtain the login name.', 'xo-security' ); ?></td>
+				</tr>
+			</tbody>
+		</table>
+		<?php
+		$php_version = phpversion();
+		$mysql_version = method_exists( $wpdb, 'db_version' ) ? $wpdb->db_version() : mysql_get_server_info( $wpdb->dbh );
+		$php_module = array();
+		$php_module_description = 'mbstring, gd';
+		if ( ! function_exists ( 'mb_strlen' ) ) {
+			$php_module[] = 'mbstring';
+		}
+		if ( ! function_exists ( 'gd_info' ) ) {
+			$php_module[] = 'gd';
+		}
+		if ( count( $php_module ) > 0 ) {
+			$php_module_description = sprintf( _n( 'The %s module is unavailable.', 'The %s modules is unavailable.', count( $php_module ), 'xo-security' ), implode( ', ', $php_module ) );
+		}
+		$wp_debug = ( defined( 'WP_DEBUG' ) && WP_DEBUG );
+		?>
+		<h3 class="label"><?php _e( 'Site Information', 'xo-security' ); ?></h3>
+		<table class="xo-security-form-table">
+			<tbody>
+				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo version_compare( $wp_version, '4.7' ) >= 0 ? 'check-on' : 'check-ng'; ?>"></span></th>
+					<td class="status-title"><?php _e( 'WordPress Version', 'xo-security' ); ?></td>
+					<td class="status-description"><?php echo $wp_version; ?></td>
+				</tr>
+				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo version_compare( $php_version, '5.2.4' ) >= 0 ? 'check-on' : 'check-ng'; ?>"></span></th>
+					<td class="status-title"><?php _e( 'PHP Version', 'xo-security' ); ?></td>
+					<td class="status-description"><?php echo $php_version; ?></td>
+				</tr>
+				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo version_compare( $php_version, '5.6' ) >= 0 ? 'check-on' : 'check-ng'; ?>"></span></th>
+					<td class="status-title"><?php _e( 'MySQL Version', 'xo-security' ); ?></td>
+					<td class="status-description"><?php echo $mysql_version; ?></td>
+				</tr>
+				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo ( count( $php_module ) > 0 ) ? 'check-ng' : 'check-on'; ?>"></span></th>
+					<td class="status-title"><?php _e( 'PHP extension', 'xo-security' ); ?></td>
+					<td class="status-description"><?php echo $php_module_description; ?></td>
+				</tr>
+				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo $wp_debug ? 'check-ng' : 'check-on'; ?>"></span></th>
+					<td class="status-title"><?php _e( 'WordPress debugging mode', 'xo-security' ); ?></td>
+					<td class="status-description"><?php echo $wp_debug ? __( 'Enabled', 'xo-security' ) : __( 'Disabled', 'xo-security' ); ?></td>
 				</tr>
 			</tbody>
 		</table>
@@ -556,25 +607,40 @@ jQuery(document).ready(function($) {
 	}
 
 	function option_page_field_rest() {
-		$c = isset( $this->parent->options['rest'] ) ? $this->parent->options['rest'] : false;
-		echo '<label for="field_rest"><input id="field_rest" name="xo_security_options[rest]" type="checkbox" value="1" class="code" ' . checked( 1, $c, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
+		$rest_server = rest_get_server();
+		$namespaces = $rest_server->get_namespaces();
+		$routes = array_keys( $rest_server->get_routes() );
 
-		$select_items = isset( $this->parent->options['rest_exclude'] ) ? explode( ',', $this->parent->options['rest_exclude'] ) : array();
-		$items = array(
-			'wp' => 'WP',
-			'oembed' => 'oEmbed',
-			'jetpack' => 'Jetpack',
-			'contact-form-7' => 'Contact Form 7',
-			'wc' => 'WooCommerce',
-		);
+		$rest = isset( $this->parent->options['rest'] ) ? $this->parent->options['rest'] : false;
+		echo '<label for="field_rest"><input id="field_rest" name="xo_security_options[rest]" type="checkbox" value="1" class="code" ' . checked( 1, $rest, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
 
-		echo '<p><label for="field_rest_exclude">' . __( 'Exclude:', 'xo-security' ) . ' ';
-		echo '<select id="field_rest_exclude" name="xo_security_options[rest_exclude][]" class="chosen regular-text" data-placeholder="' . __( 'Select Some Options', 'xo-security' ) . '" multiple="multiple"' . ( $c == 1 ? '' : ' disabled="true"' ) . '>';
-		foreach ( $items as $key => $value ) {
-			echo '<option value="' . $key . '"' . ( in_array( $key, $select_items ) ? ' selected' : '' ) . '>' . $value . '</option>';
+		$disable_endpoints = isset( $this->parent->options['rest_disable_endpoints'] ) ? explode( ',', $this->parent->options['rest_disable_endpoints'] ) : array();
+		$counter = 1;
+
+		echo '<p><div id="xo_security_rest_disable" class="xo-security-endpoints-checklist">';
+		foreach ( $namespaces as $namespace ) {
+			$namespace = '/' . $namespace;
+			$counter++;
+
+			echo '<ul>';
+			echo '<li>';
+			echo '<label class="selectit"><input id="field_rest_disable_' . $counter . '" class="namespace" name="xo_security_options[rest_disable_endpoints][]" value="' . $namespace . '" type="checkbox" ' . checked( in_array( $namespace, $disable_endpoints ), true, false ) . ' /> ' . esc_html( $namespace ) . '</label>';
+			echo '<ul>';
+			foreach ( $routes as $route ) {
+				if ( $route != $namespace && strpos( $route, $namespace ) === 0 ) {
+					$counter++;
+
+					echo '<li>';
+					echo '<label class="selectit"><input id="field_rest_disable_' . $counter . '" class="route" name="xo_security_options[rest_disable_endpoints][]" value="' . $route . '" type="checkbox" data-namespace="' . $namespace. '" ' . checked( in_array( $route, $disable_endpoints ), true, false ) . ' /> ' . esc_html( $route ) . '</label>';
+					echo '</li>';
+				}
+			}
+			echo '</ul>';
+			echo '</li>';
+			echo '</ul>';
 		}
-		echo '</select>';
-		echo '</p>';
+		echo "</div></p>\n";
+		echo '<p>' . __( 'Protect the checked endpoints from users who are not logged in.', 'xo-security' ) . '</p>';
 
 		global $wp_version;
 		if ( version_compare( $wp_version, '4.8', '<' ) ) {
@@ -736,10 +802,10 @@ jQuery(document).ready(function($) {
 		}
 
 		$output['rest'] = isset( $input['rest'] ) ? $input['rest'] : false;
-		if ( isset( $input['rest_exclude'] ) && is_array( $input['rest_exclude'] ) ) {
-			$output['rest_exclude'] = implode( ',', $input['rest_exclude'] );
+		if ( isset( $input['rest_disable_endpoints'] ) && is_array( $input['rest_disable_endpoints'] ) ) {
+			$output['rest_disable_endpoints'] = implode( ',', $input['rest_disable_endpoints'] );
 		} else {
-			$output['rest_exclude'] = '';
+			$output['rest_disable_endpoints'] = '';
 		}
 		$output['rest_rename'] = $input['rest_rename'];
 		$output['rest_name'] = $input['rest_name'];

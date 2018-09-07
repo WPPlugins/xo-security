@@ -92,7 +92,7 @@ class XO_Security {
 		if ( isset( $this->options['rest'] ) && $this->options['rest'] ) {
 			global $wp_version;
 			if ( version_compare( $wp_version, '4.7' ) >= 0 ) {
-				add_filter( 'rest_pre_dispatch', array( $this, 'rest_pre_dispatch' ), 10, 3 );
+				add_filter( 'rest_endpoints', array( $this, 'rest_endpoints' ), 10, 1 );
 			} else {
 				$this->disable_rest();
 			}
@@ -158,25 +158,21 @@ class XO_Security {
 		return $translated_text;
 	}
 
-	public function rest_pre_dispatch( $response, $handler, $request ) {
-		if ( is_user_logged_in() ) {
-			return $response;
-		}
-		$s = isset( $this->options['rest_exclude'] ) ? $this->options['rest_exclude'] : '';
-		if ( $s !== '' ) {
-			$route = $request->get_route();
-			$exclude_names = explode( ',', $s );
-			foreach ( $exclude_names as $exclude_name ) {
-				if ( strpos( $route, $exclude_name . '/' ) === 1 ) {
-					return $response;
+	public function rest_endpoints( $endpoints ) {
+		if ( ! is_user_logged_in() ) {
+			$s = isset( $this->options['rest_disable_endpoints'] ) ? $this->options['rest_disable_endpoints'] : '';
+			if ( $s != '' ) {
+				$disable_endpoints = explode( ',', $s );
+				foreach ( $disable_endpoints as $disable_endpoint ) {
+					foreach ( $endpoints as $key => $value ) {
+						if ( $key == $disable_endpoint ) {
+							unset( $endpoints[$key] );
+						}
+					}
 				}
 			}
 		}
-
-		return new WP_Error(
-			'restapi_cannot_request',
-			__( 'Sorry, cannot request the REST API.', 'xo-security' ),
-			array( 'status' => rest_authorization_required_code() ) );
+		return $endpoints;
 	}
 
 	public function disable_rest() {
@@ -291,7 +287,6 @@ class XO_Security {
 		}
 	}
 
-	// 指定以外のログイン URL は 404 エラーとします。
 	public function login_page_login_init() {
 		$login_page_name = (isset( $this->options['login_page_name'] ) ? $this->options['login_page_name'] : '');
 		if ( strpos( $_SERVER['REQUEST_URI'], $login_page_name ) === false ) {
@@ -300,7 +295,6 @@ class XO_Security {
 		}
 	}
 
-	// ログイン済みか新設のログイン URL の場合は wp-login.php を置き換えます。
 	public function login_page_site_url( $url, $path, $orig_scheme, $blog_id ) {
 		if ( isset( $this->options['login_page_name'] ) ) {
 			$loginfile = $this->options['login_page_name'] . '.php';
@@ -311,7 +305,6 @@ class XO_Security {
 		return $url;
 	}
 
-	// ログアウト時のリダイレクト先の設定します。
 	public function login_page_wp_redirect( $location, $status ) {
 		if ( isset( $this->options['login_page_name'] ) ) {
 			$loginfile = $this->options['login_page_name'] . '.php';

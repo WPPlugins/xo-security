@@ -86,7 +86,8 @@ Option page
 .xo-security-form-table .status-description {
 }
 .xo-security-form-table .check-off,
-.xo-security-form-table .check-on {
+.xo-security-form-table .check-on,
+.xo-security-form-table .check-ng {
 	vertical-align: top;
 	display: inline-block;
 	width: 20px;
@@ -101,6 +102,13 @@ Option page
 	background: url(../images/check-on.png) 0 0 no-repeat;
 	background-size: contain;
 }
+.xo-security-form-table .check-ng {
+	background: url(../images/check-ng.png) 0 0 no-repeat;
+	background-size: contain;
+}
+
+.xo-security-endpoints-checklist { margin: 2px 0 1em; padding: 0 5px; min-height: 42px; max-height: 400px; border: 1px solid #ddd; overflow-y: scroll; }
+.xo-security-endpoints-checklist ul { margin: 10px 0 10px 1em; }
 
 @media screen and (max-width: 782px) {
 	.xo-security-form-table thead .status-description {
@@ -118,7 +126,8 @@ Option page
 		width: auto;
 	}
 	.xo-security-form-table .check-off,
-	.xo-security-form-table .check-on {
+	.xo-security-form-table .check-on,
+	.xo-security-form-table .check-ng {
 		width: 26px;
 		height: 26px;
 	}
