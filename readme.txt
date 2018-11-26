@@ -2,8 +2,8 @@
 Contributors: ishitaka
 Tags: security, login, pingback, xmlrpc, captcha, rest, nginx
 Requires at least: 4.6
-Tested up to: 4.9
-Stable tag: 2.1.1
+Tested up to: 5.0
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,27 +12,23 @@ XO Security is a plugin to enhance login related security.
 == Description ==
 
 XO Security is a plugin to enhance login related security.
-This plugin does not write to .htaccess files. Nginx also works.
+This plugin does not write to .htaccess file. Nginx also works.
 
 = Functions =
 
 * Record login log.
 * Limit login attempts.
 * Login Alert.
-* Login CAPTCHA.
-* Comment form CAPTCHA.
-* Change login page URL (WordPress multisite subdomain type is not supported).
+* Add Captcha to the login form and comment form.
+* Change the URL of the login page. (WordPress multisite subdomain type is not supported).
 * Disable login by mail address.
-* Change login error message generically.
-* Disable XML-RPC.
-* Disable XML-RPC Pingback.
+* Change login error message.
+* Disable XML-RPC and XML-RPC Pingback.
 * Disable REST API.
 * Change REST API URL prefix.
 * Disable author archive page.
 * Remove comment author class of comments list.
 * WordPress multisite support.
-
-To use CAPTCHA, PHP extension are required for mbstring and GD.
 
 == Installation ==
 
@@ -60,6 +56,10 @@ Please initialize the settings.
 Please install mbstring and GD library.
 
 == Changelog ==
+
+= 2.1.2 =
+
+* Added items to the site information.
 
 = 2.1.1 =
 

@@ -333,13 +333,6 @@ jQuery(document).ready(function($) {
 		?>
 		<h3 class="label"><?php _e( 'Setting status', 'xo-security' ); ?></h3>
 		<table class="xo-security-form-table">
-			<thead>
-				<tr>
-					<td class="status-check"></td>
-					<th class="status-title"><?php _e( 'Feature', 'xo-security' ); ?></th>
-					<th class="status-description"><?php _e( 'Description', 'xo-security' ); ?></th>
-				</tr>
-			</thead>
 			<tbody>
 				<tr>
 					<th scope="row" class="status-check"><span class="check-on"></span></th>
@@ -409,53 +402,63 @@ jQuery(document).ready(function($) {
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo ( $author_archive ? 'check-on' : 'check-off' ); ?>"></span></th>
 					<td class="status-title"><?php _e( 'Disable author archives', 'xo-security' ); ?></td>
-					<td class="status-description"><?php _e( 'Author archive page does not appear. Avoid it this URL of the author archive page gets in a login name.', 'xo-security' ); ?></td>
+					<td class="status-description"><?php _e( 'Disable authors archive page.', 'xo-security' ); ?></td>
 				</tr>
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo ( $comment_author_class ? 'check-on' : 'check-off' ); ?>"></span></th>
 					<td class="status-title"><?php _e( 'Disable comment author name class', 'xo-security' ); ?></td>
-					<td class="status-description"><?php _e( 'Remove the comment author name class added to the comments list. Protects against it to obtain the login name.', 'xo-security' ); ?></td>
+					<td class="status-description"><?php _e( 'Comment list comment list Remove the author class.', 'xo-security' ); ?></td>
 				</tr>
 			</tbody>
 		</table>
 		<?php
+		$server_info = isset( $_SERVER['SERVER_SOFTWARE'] ) ? wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) : '';
 		$php_version = phpversion();
 		$mysql_version = method_exists( $wpdb, 'db_version' ) ? $wpdb->db_version() : mysql_get_server_info( $wpdb->dbh );
+		$timezone = date_default_timezone_get();
+		$wp_debug = ( defined( 'WP_DEBUG' ) && WP_DEBUG );
+
+		$extensions = get_loaded_extensions();
 		$php_module = array();
 		$php_module_description = 'mbstring, gd';
-		if ( ! function_exists ( 'mb_strlen' ) ) {
-			$php_module[] = 'mbstring';
-		}
-		if ( ! function_exists ( 'gd_info' ) ) {
-			$php_module[] = 'gd';
-		}
+		if ( ! in_array( 'mbstring', $extensions) ) $php_module[] = 'mbstring';
+		if ( ! in_array( 'gd', $extensions) ) $php_module[] = 'gd';
 		if ( count( $php_module ) > 0 ) {
 			$php_module_description = sprintf( _n( 'The %s module is unavailable.', 'The %s modules is unavailable.', count( $php_module ), 'xo-security' ), implode( ', ', $php_module ) );
 		}
-		$wp_debug = ( defined( 'WP_DEBUG' ) && WP_DEBUG );
 		?>
 		<h3 class="label"><?php _e( 'Site Information', 'xo-security' ); ?></h3>
 		<table class="xo-security-form-table">
 			<tbody>
 				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo $server_info !== '' ? 'check-on' : 'check-off'; ?>"></span></th>
+					<td class="status-title"><?php _e( 'Server information', 'xo-security' ); ?></td>
+					<td class="status-description"><?php echo esc_html( $server_info ); ?></td>
+				</tr>
+				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo version_compare( $wp_version, '4.7.0' ) >= 0 ? 'check-on' : 'check-ng'; ?>"></span></th>
 					<td class="status-title"><?php _e( 'WordPress Version', 'xo-security' ); ?></td>
-					<td class="status-description"><?php echo $wp_version; ?></td>
+					<td class="status-description"><?php echo esc_html( $wp_version ); ?></td>
 				</tr>
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo version_compare( $php_version, '5.2.4' ) >= 0 ? 'check-on' : 'check-ng'; ?>"></span></th>
 					<td class="status-title"><?php _e( 'PHP Version', 'xo-security' ); ?></td>
-					<td class="status-description"><?php echo $php_version; ?></td>
+					<td class="status-description"><?php echo esc_html( $php_version ); ?></td>
 				</tr>
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo version_compare( $php_version, '5.0.0' ) >= 0 ? 'check-on' : 'check-ng'; ?>"></span></th>
 					<td class="status-title"><?php _e( 'MySQL Version', 'xo-security' ); ?></td>
-					<td class="status-description"><?php echo $mysql_version; ?></td>
+					<td class="status-description"><?php echo esc_html( $mysql_version ); ?></td>
 				</tr>
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo ( count( $php_module ) > 0 ) ? 'check-ng' : 'check-on'; ?>"></span></th>
 					<td class="status-title"><?php _e( 'PHP extension', 'xo-security' ); ?></td>
 					<td class="status-description"><?php echo $php_module_description; ?></td>
+				</tr>
+				<tr>
+					<th scope="row" class="status-check"><span class="<?php echo $timezone === 'UTC' ? 'check-on' : 'check-ng'; ?>"></span></th>
+					<td class="status-title"><?php _e( 'Default timezone', 'xo-security' ); ?></td>
+					<td class="status-description"><?php echo esc_html( $timezone ); ?></td>
 				</tr>
 				<tr>
 					<th scope="row" class="status-check"><span class="<?php echo $wp_debug ? 'check-ng' : 'check-on'; ?>"></span></th>
@@ -535,7 +538,7 @@ jQuery(document).ready(function($) {
 		echo '<label for="field_login_alert"><input id="field_login_alert" name="xo_security_options[login_alert]" type="checkbox" value="1" class="code" ' . checked( 1, $login_alert, false ) . ' /> ' . __( 'ON', 'xo-security' ) . '</label>';
 		$subject = isset( $this->parent->options['login_alert_subject'] ) ? $this->parent->options['login_alert_subject'] : __( 'Login at %SITENAME% site', 'xo-security' );
 		echo '<p><label for="field_login_alert_subject">'.__( 'Subject:', 'xo-security' ).'</label><br /><input id="field_login_alert_subject" name="xo_security_options[login_alert_subject]" type="text" value="' . $subject . '" class="regular-text" style="display: inline;" maxlength="100" /></p>';
-		$body = isset( $this->parent->options['login_alert_body'] ) ? $this->parent->options['login_alert_body'] : __( '%USERNAME% logged in at %DATE% %TIME%', 'xo-security' );
+		$body = isset( $this->parent->options['login_alert_body'] ) ? $this->parent->options['login_alert_body'] : __( '%USERNAME% logged in at %DATE% %TIME%.', 'xo-security' );
 		echo '<p><label for="field_login_alert_body">'.__( 'Body:', 'xo-security' ).'</label><br /><textarea id="field_login_alert_body" name="xo_security_options[login_alert_body]" class="large-text code" rows="3" col="50" />' . $body . '</textarea></p>';
 		echo '<p>' . __( 'In the Subject and Body, the following variables can be used: %SITENAME%, %USERNAME%, %DATE%, %TIME%, %IPADDRESS%, %USERAGENT%', 'xo-security' ) . '</p>';
 		echo '<p><label for="field_login_alert_admin_only"><input id="field_login_alert_admin_only" name="xo_security_options[login_alert_admin_only]" type="checkbox" value="1" class="code" ' . checked( 1, $login_alert_admin_only, false ) . ' /> ' . __( 'Administrators only', 'xo-security' ) . '</label></p>';
