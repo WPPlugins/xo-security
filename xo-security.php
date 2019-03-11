@@ -6,7 +6,7 @@ Description: XO Security is a plugin to enhance login related security.
 Author: Xakuro System
 Author URI: https://xakuro.com/
 License: GPLv2
-Version: 2.1.2
+Version: 2.1.3
 Text Domain: xo-security
 Domain Path: /languages/
 */
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'XO_SECURITY_VERSION', '2.1.2' );
+define( 'XO_SECURITY_VERSION', '2.1.3' );
 define( 'XO_SECURITY_LOGINLOG_TABLE_NAME', 'xo_security_loginlog' );
 define( 'XO_SECURITY_URL', plugins_url( '', __FILE__ ) );
 

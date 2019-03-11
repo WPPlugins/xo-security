@@ -27,9 +27,9 @@ class XO_Security {
 		global $wpdb;
 
 		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
-		if ( $wpdb->get_var( "SHOW TABLES LIKE '{$loginlog_table}'" ) != $loginlog_table ) {
+		if ( $wpdb->get_var( "SHOW TABLES LIKE '{$loginlog_table}';" ) != $loginlog_table ) {
 			$wpdb->query(
-					"CREATE TABLE `{$loginlog_table}` (" .
+					"CREATE TABLE {$loginlog_table} (" .
 					"`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT," .
 					"`success` boolean NOT NULL," .
 					"`login_time` datetime NOT NULL DEFAULT '0000-00-00 00:00:00'," .
@@ -38,9 +38,18 @@ class XO_Security {
 					"`user_agent` varchar(255) DEFAULT NULL," .
 					"`user_name` varchar(255) DEFAULT NULL," .
 					"`failed_password` varchar(255) DEFAULT NULL," .
-					"PRIMARY KEY (`id`)" .
+					"PRIMARY KEY (`id`)," .
+					"KEY login_time(login_time)," .
+					"KEY ip_address(ip_address)" .
 					");"
 			);
+		} else {
+			// 2.1.3
+			$indexes = $wpdb->get_results( "SHOW INDEXES FROM {$loginlog_table};" );
+			if ( count( $indexes ) == 1 ) {
+				$wpdb->query( "ALTER TABLE {$loginlog_table} ADD INDEX login_time(login_time);" );
+				$wpdb->query( "ALTER TABLE {$loginlog_table} ADD INDEX ip_address(ip_address);" );
+			}
 		}
 	}
 
@@ -51,7 +60,9 @@ class XO_Security {
 		global $wpdb;
 
 		$loginlog_table = $wpdb->base_prefix . XO_SECURITY_LOGINLOG_TABLE_NAME;
-		$wpdb->query( "DROP TABLE {$loginlog_table};" );
+		if ( $wpdb->get_var( "SHOW TABLES LIKE '{$loginlog_table}';" ) == $loginlog_table ) {
+			$wpdb->query( "DROP TABLE {$loginlog_table};" );
+		}
 		delete_option( 'xo_security_options' );
 	}
 
@@ -372,7 +383,7 @@ class XO_Security {
 	 * Get the IP address of the client.
 	 */
 	private function get_ipaddress() {
-		$ip = null;
+		$ip = '';
 		if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
 			$ip = $_SERVER['HTTP_CLIENT_IP'];
 		} else if ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {

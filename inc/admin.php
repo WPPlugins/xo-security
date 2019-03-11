@@ -420,9 +420,10 @@ jQuery(document).ready(function($) {
 
 		$extensions = get_loaded_extensions();
 		$php_module = array();
-		$php_module_description = 'mbstring, gd';
+		$php_module_description = 'mbstring, gd, session ...';
 		if ( ! in_array( 'mbstring', $extensions) ) $php_module[] = 'mbstring';
 		if ( ! in_array( 'gd', $extensions) ) $php_module[] = 'gd';
+		if ( ! in_array( 'session', $extensions) ) $php_module[] = 'session';
 		if ( count( $php_module ) > 0 ) {
 			$php_module_description = sprintf( _n( 'The %s module is unavailable.', 'The %s modules is unavailable.', count( $php_module ), 'xo-security' ), implode( ', ', $php_module ) );
 		}
@@ -868,21 +869,6 @@ jQuery(document).ready(function($) {
 		if ( $current_user->has_cap( 'administrator' ) ) {
 			$timestamp = current_time( 'timestamp' );
 			$interval_hour = isset( $this->parent->options['interval'] ) ? (int)$this->parent->options['interval'] : 0;
-			$limit_count = isset( $this->parent->options['limit_count'] ) ? (int)$this->parent->options['limit_count'] : 0;
-
-			$blocking_count = 0;
-			if ( $interval_hour > 0 && $limit_count !== 0 ) {
-				$time = date( 'Y-m-d H:i:s', (int)$timestamp - ( $interval_hour * 60 * 60 ) );
-				$blocking_count = $wpdb->get_var(
-					"SELECT COUNT(`ip_address`) FROM (" .
-					"SELECT `ip_address` FROM (" .
-					"SELECT `ip_address` FROM `{$this->parent->loginlog_table}` AS t2 WHERE {$limit_count}>=(" .
-					"SELECT COUNT(*) FROM `{$this->parent->loginlog_table}` AS t1 WHERE t1.`ip_address`=t2.`ip_address` AND t1.`id`>=t2.`id`" .
-					") AND `success`=0 AND `login_time` > '{$time}' ORDER BY `ip_address`, `id` DESC".
-					") AS t3 GROUP BY `ip_address` HAVING ((Count(*))>={$limit_count})" .
-					") AS t4;"
-				);
-			}
 
 			$hour = $interval_hour > 0 ? $interval_hour : 24;
 			$time = date( 'Y-m-d H:i:s', (int)$timestamp - ( $hour * 60 * 60 ) );
@@ -905,7 +891,6 @@ jQuery(document).ready(function($) {
 
 			echo '<div class="login_widget">';
 			echo '<ul>';
-			echo '<li>' . __( 'Login blocking count', 'xo-security' ) . ': ' .  $blocking_count . '</li>';
 			echo '<li>' . sprintf( _n( 'Failed login count (%d hour)', 'Failed login count (%d hours)', $hour, 'xo-security' ), $hour ) . ': ' .  $failed_recent_count . '</li>';
 			echo '<li>' . sprintf( _n( 'Failed login count (%d day)', 'Failed login count (%d days)', $day, 'xo-security' ), $day) . ': ' .  $failed_count . '</li>';
 			echo '</ul>';

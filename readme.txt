@@ -2,8 +2,8 @@
 Contributors: ishitaka
 Tags: security, login, pingback, xmlrpc, captcha, rest, nginx
 Requires at least: 4.6
-Tested up to: 5.0
-Stable tag: 2.1.2
+Tested up to: 5.1
+Stable tag: 2.1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,10 @@ Please install mbstring and GD library.
 
 == Changelog ==
 
+= 2.1.3 =
+
+* Fixed a bug that could slow down the display of the admin page. (Thanks to mocchii)
+
 = 2.1.2 =
 
 * Added items to the site information.
@@ -92,6 +96,10 @@ Please install mbstring and GD library.
 
 * Change the IP address acquired the HTTP_X_FORWARDED_FOR via a proxy server.
 * Added login limit with language settings.
+
+= 1.5.3 =
+
+* Fixed XSS vulnerability. (Thanks to pluginvulnerabilities.com)
 
 = 1.5.0 =
 
