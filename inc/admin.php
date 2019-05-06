@@ -245,7 +245,7 @@ jQuery(document).ready(function($) {
 			'blocked_tarpit' => '10',
 			'failed_tarpit' => '1',
 			'login_page' => '',
-			'auto_truncate' => '356',
+			'auto_truncate' => '365',
 			'xmlrpc' => false,
 			'pingback' => false,
 			'rest' => false,
@@ -585,9 +585,9 @@ jQuery(document).ready(function($) {
 	function option_page_field_auto_truncate() {
 		$auto_truncate = isset( $this->parent->options['auto_truncate'] ) ? $this->parent->options['auto_truncate'] : '0';
 		echo '<select id="field_auto_truncate" name="xo_security_options[auto_truncate]">';
-		echo '<option value="0"' . ($auto_truncate == '0' ? ' selected' : '') . '>' . __( 'Not automatic deletion', 'xo-security' ) . '</option>';
-		echo '<option value="30"' . ($auto_truncate == '30' ? ' selected' : '') . '>' . __( 'Older than 30 days', 'xo-security' ) . '</option>';
-		echo '<option value="356"' . ($auto_truncate == '356' ? ' selected' : '') . '>' . __( 'Older than 356 days', 'xo-security' ) . '</option>';
+		echo '<option value="0"' . ( $auto_truncate == 0 ? ' selected' : '' ) . '>' . __( 'Not automatic deletion', 'xo-security' ) . '</option>';
+		echo '<option value="30"' . ( $auto_truncate == 30 ? ' selected' : '' ) . '>' . __( 'Older than 30 days', 'xo-security' ) . '</option>';
+		echo '<option value="365"' . ( $auto_truncate >= 31 ? ' selected' : '' ) . '>' . __( 'Older than 365 days', 'xo-security' ) . '</option>';
 		echo '</select>';
 	}
 
