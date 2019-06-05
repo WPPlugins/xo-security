@@ -299,7 +299,11 @@ class XO_Security {
 	}
 
 	public function login_page_login_init() {
-		$login_page_name = (isset( $this->options['login_page_name'] ) ? $this->options['login_page_name'] : '');
+		if ( isset( $_GET['action'] ) && ( $_GET['action'] == 'postpass' || $_GET['action'] == 'confirmaction' ) ) {
+			return;
+		}
+
+		$login_page_name = ( isset( $this->options['login_page_name'] ) ? $this->options['login_page_name'] : '' );
 		if ( strpos( $_SERVER['REQUEST_URI'], $login_page_name ) === false ) {
 			wp_redirect( home_url( '/404' ) );
 			exit;

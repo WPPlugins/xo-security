@@ -3,7 +3,7 @@ Contributors: ishitaka
 Tags: security, login, pingback, xmlrpc, captcha, rest, nginx
 Requires at least: 4.6
 Tested up to: 5.2
-Stable tag: 2.1.4
+Stable tag: 2.1.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,10 @@ Please initialize the settings.
 Please install mbstring and GD library.
 
 == Changelog ==
+
+= 2.1.5 =
+
+* Fixed a bug that could not open password protected post.
 
 = 2.1.4 =
 
