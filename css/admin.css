@@ -19,28 +19,32 @@ Dashboard
 	border-bottom: none;
 	padding-bottom: 8px;
 }
+#xo_security_dashboard_login_widget .inside .notice {
+	margin: 0;
+}
+#xo_security_dashboard_login_widget .login-widget-loading {
+	padding: 10px 12px;
+}
 
 /*
 Login log
 */
-.loginlogs .column-logintime {
-	width: 15%;
+.loginlogs .column-cb {
+	width: 2.2em;
 }
 .loginlogs .column-success {
-	width: 5rem;
+	width: 8%;
 }
-.loginlogs .column-ipaddress {
-	width: 15%;
+.loginlogs .column-type {
+	width: 8%;
 }
 .loginlogs .column-lang {
-	width: 10%;
+	width: 8%;
 }
-.loginlogs .column-useragent {
+.loginlogs .column-user_agent {
+	width: 30%;
 }
-.loginlogs .column-loginname {
-	width: 12%;
-}
-.loginlogs .column-failedpassword {
+.loginlogs .column-user_name {
 	width: 10%;
 }
 
@@ -65,10 +69,6 @@ Option page
 	color: #000;
 	font-size: 14px;
 }
-.xo-security-form-table tr {
-	-webkit-box-shadow: inset 0 -1px 0 rgba(0,0,0,.1);
-	box-shadow: inset 0 -1px 0 rgba(0,0,0,.1);
-}
 .xo-security-form-table th,
 .xo-security-form-table td {
 	vertical-align: top;
@@ -76,14 +76,13 @@ Option page
 	font-weight: normal;
 	text-align: left;
 	padding: 8px 10px;
+	box-shadow: inset 0 -1px 0 rgba(0,0,0,.1);
 }
 .xo-security-form-table .status-check {
 	width: 20px;
 }
 .xo-security-form-table .status-title {
 	width: 260px;
-}
-.xo-security-form-table .status-description {
 }
 .xo-security-form-table .check-off,
 .xo-security-form-table .check-on,
@@ -110,6 +109,11 @@ Option page
 .xo-security-endpoints-checklist { margin: 2px 0 1em; padding: 0 5px; min-height: 42px; max-height: 400px; border: 1px solid #ddd; overflow-y: scroll; }
 .xo-security-endpoints-checklist ul { margin: 10px 0 10px 1em; }
 
+.settings_page_xo-security-settings .ip-mode-text {
+	display: inline-block;
+	min-width: 14em;
+}
+
 @media screen and (max-width: 782px) {
 	.xo-security-form-table thead .status-description {
 		display: none;
@@ -135,4 +139,125 @@ Option page
 	#field_rest_exclude_chosen {
 		max-width: 100%;
 	}
+
+	.xo-security-form-table td.status-title {
+		box-shadow: none;
+		border-top:none
+	}
 }
+
+.captcha-type-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+}
+
+.captcha-type-list .captcha-type-option {
+	display: block;
+	padding: 4px 16px 16px;
+	box-sizing: border-box;
+	margin: 0;
+	cursor: pointer;
+}
+
+.captcha-type-list .captcha-type-option > img {
+	display: block;
+}
+
+.captcha-type-list .captcha-type-option:hover,
+.captcha-type-list .captcha-type-option.selected {
+	background: #dcdcde;
+}
+
+/*
+Checkbox toggle
+*/
+label.label-checkbox-toggle {
+	font-size: 0;
+	line-height: 1.8rem;
+}
+input[type="checkbox"].checkbox-toggle {
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+
+	position: relative;
+	margin: 0;
+	padding: 2px;
+	width: auto;
+	height: auto;
+	border: 0;
+	outline: 0;
+	cursor: pointer;
+	background: none;
+	box-shadow: none;
+	vertical-align: middle;
+	border: 2px solid transparent;
+}
+input[type="checkbox"].checkbox-toggle:focus {
+	border-radius: 0.7rem;
+	border: 2px solid transparent;
+	box-shadow: 0 0 0 2px #2271b1;
+}
+input[type="checkbox"].checkbox-toggle:after {
+	content: '';
+	width: 2.2rem;
+	height: 1.2rem;
+	display: inline-block;
+	background-color: #aaaaaa;
+	border-radius: 0.7rem;
+}
+input[type="checkbox"].checkbox-toggle:before {
+	content: '';
+	position: absolute;
+	width: 0.8rem;
+	height: 0.8rem;
+	top: .2rem;
+	left: .2rem;
+	border-radius: 50%;
+	background-color: #ffffff;
+	display: block;
+}
+input[type="checkbox"].checkbox-toggle:checked {
+	background: none;
+	border: 2px solid transparent;
+}
+input[type="checkbox"].checkbox-toggle:checked:before {
+	content: '';
+	top: .2rem;
+	left: 1.2rem;
+	width: 0.8rem;
+	height: 0.8rem;
+	margin: 0;
+	padding: 0;
+	background-color: #ffffff;
+}
+
+input[type="checkbox"].checkbox-toggle:before,
+input[type="checkbox"].checkbox-toggle:after,
+input[type="checkbox"].checkbox-toggle:checked:before,
+input[type="checkbox"].checkbox-toggle:checked:after {
+	transition: ease .2s;
+}
+input[type="checkbox"].checkbox-toggle:checked:after {
+	content: '';
+	background-color: #3582c4;
+}
+
+body.admin-color-coffee input.checkbox-toggle:checked:after { background-color: #ccad93; }
+body.admin-color-light input.checkbox-toggle:checked:after { background-color: #04b0db; }
+body.admin-color-blue input.checkbox-toggle:checked:after { background-color: #007cba; }
+body.admin-color-ectoplasm input.checkbox-toggle:checked:after { background-color: #a3b745; }
+body.admin-color-midnight input.checkbox-toggle:checked:after { background-color: #e14d43; }
+body.admin-color-ocean input.checkbox-toggle:checked:after { background-color: #9ebaa0; }
+body.admin-color-sunrise input.checkbox-toggle:checked:after { background-color: #dd823b; }
+body.admin-color-modern input.checkbox-toggle:checked:after { background-color: #3858e9; }
+
+body.admin-color-coffee input.checkbox-toggle:focus { box-shadow: 0 0 0 2px #c7a589; }
+body.admin-color-light input.checkbox-toggle:focus { box-shadow: 0 0 0 2px #04a4cc; }
+body.admin-color-blue input.checkbox-toggle:focus { box-shadow: 0 0 0 2px #096484; }
+body.admin-color-ectoplasm input.checkbox-toggle:focus { box-shadow: 0 0 0 2px #a3b745; }
+body.admin-color-midnight input.checkbox-toggle:focus { box-shadow: 0 0 0 2px #e14d43; }
+body.admin-color-ocean input.checkbox-toggle:focus { box-shadow: 0 0 0 2px #9ebaa0; }
+body.admin-color-sunrise input.checkbox-toggle:focus { box-shadow: 0 0 0 2px #dd823b; }
+body.admin-color-modern input.checkbox-toggle:focus { box-shadow: 0 0 0 2px #3858e9; }

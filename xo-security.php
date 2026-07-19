@@ -1,28 +1,37 @@
 <?php
-/*
-Plugin Name: XO Security
-Plugin URI: https://xakuro.com/wordpress/xo-security/
-Description: XO Security is a plugin to enhance login related security.
-Author: Xakuro System
-Author URI: https://xakuro.com/
-License: GPLv2
-Version: 2.1.5
-Text Domain: xo-security
-Domain Path: /languages/
-*/
+/**
+ * XO Security plugin for WordPress
+ *
+ * @package xo-security
+ * @author  ishitaka
+ * @license GPL-2.0-or-later
+ *
+ * @wordpress-plugin
+ * Plugin Name:       XO Security
+ * Plugin URI:        https://xakuro.com/wordpress/xo-security/
+ * Description:       XO Security is a plugin to enhance login related security.
+ * Version:           3.11.0
+ * Requires at least: 6.0
+ * Requires PHP:      7.2
+ * Author:            Xakuro
+ * Author URI:        https://xakuro.com/
+ * License:           GPL v2 or later
+ * Text Domain:       xo-security
+ * Domain Path:       /languages
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'XO_SECURITY_VERSION', '2.1.5' );
-define( 'XO_SECURITY_LOGINLOG_TABLE_NAME', 'xo_security_loginlog' );
+define( 'XO_SECURITY_VERSION', '3.11.0' );
 define( 'XO_SECURITY_URL', plugins_url( '', __FILE__ ) );
+define( 'XO_SECURITY_DIR', __DIR__ );
 
-load_plugin_textdomain( 'xo-security' );
+require_once __DIR__ . '/inc/class-xo-security.php';
 
-require_once( plugin_dir_path( __FILE__ ) . 'inc/main.php' );
-new XO_Security;
+$xo_security = new XO_Security();
 
 register_activation_hook( __FILE__, 'XO_Security::activation' );
 register_uninstall_hook( __FILE__, 'XO_Security::uninstall' );
+register_deactivation_hook( __FILE__, 'XO_Security::deactivation' );

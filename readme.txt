@@ -1,9 +1,10 @@
 === XO Security ===
 Contributors: ishitaka
-Tags: security, login, pingback, xmlrpc, captcha, rest, nginx
-Requires at least: 4.6
-Tested up to: 5.2
-Stable tag: 2.1.5
+Tags: security, login, two factor, brute force, maintenance
+Requires at least: 6.0
+Tested up to: 7.0
+Requires PHP: 7.2
+Stable tag: 3.11.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,23 +13,35 @@ XO Security is a plugin to enhance login related security.
 == Description ==
 
 XO Security is a plugin to enhance login related security.
-This plugin does not write to .htaccess file. Nginx also works.
+This plugin does not write to .htaccess file. Besides Apache, LiteSpeed, Nginx and IIS also work.
 
 = Functions =
 
 * Record login log.
 * Limit login attempts.
-* Login Alert.
 * Add Captcha to the login form and comment form.
-* Change the URL of the login page. (WordPress multisite subdomain type is not supported).
+* Change the URL of the login page.
+* Enable two-factor authentication (2FA) for login.
+* Login Alert.
 * Disable login by mail address.
+* Disable login by user name.
 * Change login error message.
 * Disable XML-RPC and XML-RPC Pingback.
 * Disable REST API.
-* Change REST API URL prefix.
 * Disable author archive page.
 * Remove comment author class of comments list.
-* WordPress multisite support.
+* Remove the username from the oEmbed response data.
+* WooCommerce login page protection.
+* Anti-spam comment.
+* Hide WordPress version information.
+* Edit the author slug.
+* Disable RSS and Atom feeds.
+* Activate maintenance mode.
+* Delete the readme.html file.
+
+= WordPress multisite considerations =
+
+If you set the login page separately for the main site and the subsite, you will not be able to use the password loss function of the subsite. We recommend that you set the login page to be common to all sites.
 
 == Installation ==
 
@@ -39,8 +52,9 @@ This plugin does not write to .htaccess file. Nginx also works.
 == Screenshots ==
 
 1. Login log page.
-2. Setting status page.
+2. Status page.
 3. Login setting page.
+4. Profile page.
 
 == Frequently Asked Questions ==
 
@@ -53,85 +67,60 @@ Please initialize the settings.
 
 = The CAPTCHA is not displayed. =
 
-Please install mbstring and GD library.
+Please install mbstring and GD module.
 
 == Changelog ==
 
-= 2.1.5 =
+= 3.11.0 =
 
-* Fixed a bug that could not open password protected post.
+* Fixed a vulnerability that allowed two-factor authentication to be bypass.
+* Update minimum WordPress version to 6.0.
+* Update minimum PHP version to 7.2.
 
-= 2.1.4 =
+= 3.10.9 =
 
-* Migrated language packs to translate.wordpress.org (GlotPress).
-* Changed the value of the auto-delete login log option.
+* Supported WordPress 7.0.
 
-= 2.1.3 =
+= 3.10.8 =
 
-* Fixed a bug that could slow down the display of the admin page. (Thanks to mocchii)
+* Fixed a bug that sometimes prevented access to the login page.
 
-= 2.1.2 =
+= 3.10.7 =
 
-* Added items to the site information.
+* Fixed a mistake in version 3.10.6.
 
-= 2.1.1 =
+= 3.10.6 =
 
-* Fixed a bug in displaying site information.
+* Fixed an issue where the URL in the email sent when resetting a password was incorrect when changing the login page.
 
-= 2.1.0 =
+= 3.10.5 =
 
-* Added function to display site information.
-* Changed option to disable REST API.
+* Supported WordPress 6.9.
+* Fixed a bug that sometimes prevented access to the login page.
 
-= 2.0.0 =
+= 3.10.4 =
 
-* Added option to change login error message.
-* Added option to disable login by mail address.
+* Supported WordPress 6.6.
 
-= 1.9.0 =
+= 3.10.3 =
 
-* Added CAPTCHA to the comment form.
+* Supported CAPTCHA for login form using ajax.
 
-= 1.8.0 =
+= 3.10.2 =
 
-* Added CAPTCHA to the login page.
+* Fixed a mistake in version 3.10.1.
 
-= 1.7.0 =
+= 3.10.1 =
 
-* Added a setting to exclude disabling REST API.
-* Not supported for WordPress 4.5 and earlier.
+* Fixed a bug that sometimes prevented login with two-factor authentication.
+* Enhanced the judgment of comment bots.
 
-= 1.6.0 =
+= 3.10.0 =
 
-* Change the IP address acquired the HTTP_X_FORWARDED_FOR via a proxy server.
-* Added login limit with language settings.
+* Added option to change author base.
+* Added option to select CAPTCHA type.
+* Enhanced the judgment of comment bots.
 
-= 1.5.3 =
+--------
 
-* Fixed XSS vulnerability. (Thanks to pluginvulnerabilities.com)
-
-= 1.5.0 =
-
-* Added support for WordPress multisite.
-
-= 1.4.0 =
-
-* Added dashboard widget.
-
-= 1.3.0 =
-
-* Added option in login alert administrators only.
-
-= 1.2.0 =
-
-* Added Login Alert.
-
-= 1.1.0 =
-
-* Added option to disable REST API.
-* Added option to change REST API URL prefix.
-* Change UserAgent white list & UserAgent black list option from the settings page to define().
-
-= 1.0.0 =
-
-* Initial release.
+[See the previous changelogs here](https://xakuro.com/wordpress/xo-security/#changelog)
